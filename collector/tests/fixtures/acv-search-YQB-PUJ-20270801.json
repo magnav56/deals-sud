@@ -1,0 +1,307 @@
+{
+ "results": {
+  "metaData": {
+   "totalAvailable": 46,
+   "currentStart": 1,
+   "currentEnd": 24
+  },
+  "packages": [
+   {
+    "hotelId": "PUJSUN",
+    "svHotelId": "12445",
+    "roomId": "DLTD",
+    "alternateDates": [
+     {
+      "date": "2027-07-30",
+      "price": 2169
+     },
+     {
+      "date": "2027-07-31",
+      "price": 2199
+     },
+     {
+      "date": "2027-08-01",
+      "price": 2199
+     },
+     {
+      "date": "2027-08-02",
+      "price": 1959
+     },
+     {
+      "date": "2027-08-03",
+      "price": 2009
+     }
+    ],
+    "information": {
+     "checkIn": "20270801",
+     "checkOut": "20270808",
+     "destination": "PUJ",
+     "distanceToAirportKm": 9.5,
+     "mealPlanName": "Formule tout-inclus",
+     "origin": "YQB",
+     "packageInclusions": "Vol + transfert + hôtel",
+     "refundable": true,
+     "transferIncluded": true
+    },
+    "pricing": {
+     "grandTotal": 6936,
+     "perPaxType": [
+      {
+       "paxCount": 2,
+       "paxType": "A",
+       "price": 1559,
+       "taxFees": 640,
+       "total": 2199,
+       "wasPrice": 2359,
+       "wasPricePercentage": 6.783
+      },
+      {
+       "paxAge": 7,
+       "paxCount": 1,
+       "paxType": "C",
+       "price": 629,
+       "taxFees": 640,
+       "total": 1269
+      },
+      {
+       "paxAge": 10,
+       "paxCount": 1,
+       "paxType": "C",
+       "price": 629,
+       "taxFees": 640,
+       "total": 1269
+      }
+     ],
+     "total": 6936
+    }
+   },
+   {
+    "hotelId": "PUJIPS",
+    "svHotelId": "11783",
+    "roomId": "TROP",
+    "alternateDates": [
+     {
+      "date": "2027-07-30",
+      "price": 2209
+     },
+     {
+      "date": "2027-07-31",
+      "price": 2279
+     },
+     {
+      "date": "2027-08-01",
+      "price": 2279
+     },
+     {
+      "date": "2027-08-02",
+      "price": 2049
+     },
+     {
+      "date": "2027-08-03",
+      "price": 2089
+     }
+    ],
+    "information": {
+     "checkIn": "20270801",
+     "checkOut": "20270808",
+     "destination": "PUJ",
+     "distanceToAirportKm": 19,
+     "mealPlanName": "Formule tout-inclus",
+     "origin": "YQB",
+     "packageInclusions": "Vol + transfert + hôtel",
+     "refundable": true,
+     "transferIncluded": true
+    },
+    "pricing": {
+     "grandTotal": 7976,
+     "perPaxType": [
+      {
+       "paxCount": 2,
+       "paxType": "A",
+       "price": 1639,
+       "taxFees": 640,
+       "total": 2279,
+       "wasPrice": 2509,
+       "wasPricePercentage": 9.167
+      },
+      {
+       "paxAge": 7,
+       "paxCount": 1,
+       "paxType": "C",
+       "price": 1069,
+       "taxFees": 640,
+       "total": 1709
+      },
+      {
+       "paxAge": 10,
+       "paxCount": 1,
+       "paxType": "C",
+       "price": 1069,
+       "taxFees": 640,
+       "total": 1709
+      }
+     ],
+     "total": 7976
+    }
+   },
+   {
+    "hotelId": "PUJCAR",
+    "svHotelId": "1163",
+    "roomId": "JRST",
+    "alternateDates": [
+     {
+      "date": "2027-07-30",
+      "price": 2249
+     },
+     {
+      "date": "2027-07-31",
+      "price": 2329
+     },
+     {
+      "date": "2027-08-01",
+      "price": 2329
+     },
+     {
+      "date": "2027-08-02",
+      "price": 2089
+     },
+     {
+      "date": "2027-08-03",
+      "price": 2139
+     }
+    ],
+    "information": {
+     "checkIn": "20270801",
+     "checkOut": "20270808",
+     "destination": "PUJ",
+     "distanceToAirportKm": 16.7,
+     "mealPlanName": "Formule tout-inclus",
+     "origin": "YQB",
+     "packageInclusions": "Vol + transfert + hôtel",
+     "refundable": true,
+     "transferIncluded": true
+    },
+    "pricing": {
+     "grandTotal": 8236,
+     "perPaxType": [
+      {
+       "paxCount": 2,
+       "paxType": "A",
+       "price": 1689,
+       "taxFees": 640,
+       "total": 2329,
+       "wasPrice": 2749,
+       "wasPricePercentage": 15.28
+      },
+      {
+       "paxAge": 7,
+       "paxCount": 1,
+       "paxType": "C",
+       "price": 1149,
+       "taxFees": 640,
+       "total": 1789
+      },
+      {
+       "paxAge": 10,
+       "paxCount": 1,
+       "paxType": "C",
+       "price": 1149,
+       "taxFees": 640,
+       "total": 1789
+      }
+     ],
+     "total": 8236
+    }
+   }
+  ]
+ },
+ "hotels": {
+  "PUJSUN": {
+   "name": "Sunscape Coco Punta Cana",
+   "starCategory": 4,
+   "destination": "Punta Cana",
+   "destinationId": "10",
+   "rating": {
+    "ratingImageUrl": "https://www.tripadvisor.com/img/cdsi/img2/ratings/traveler/4.0-66925-5.svg",
+    "reviews": 4101,
+    "source": "TA",
+    "value": 4
+   },
+   "media": {
+    "images": [
+     {
+      "altText": "Vue aérienne sur l'océan du complexe",
+      "description": "Vue aérienne sur l'océan du complexe",
+      "url": "https://vacations.aircanada.com/.imaging/focalarea/{VARIATION}/{SIZE}/dam/jcr:c7201d79-0ce0-4fce-b526-d4a35946d6e3/Sunscape-Coco-Punta-Cana-202511-PUJSUN-01_Resort-aerial-oceanview.jpg"
+     }
+    ]
+   },
+   "rooms": {
+    "DLTD": {
+     "mealPlanCode": "AI",
+     "mealPlanName": "Formule tout-inclus",
+     "occupancyDetails": "1 à 3 adultes, 3 adultes et 1 enfant, 2 adultes et 2 enfants",
+     "maxOccupancy": "4"
+    }
+   }
+  },
+  "PUJIPS": {
+   "name": "Impressive Punta Cana",
+   "starCategory": 4,
+   "destination": "Punta Cana",
+   "destinationId": "10",
+   "rating": {
+    "ratingImageUrl": "https://www.tripadvisor.com/img/cdsi/img2/ratings/traveler/4.0-66925-5.svg",
+    "reviews": 8110,
+    "source": "TA",
+    "value": 4.2
+   },
+   "media": {
+    "images": [
+     {
+      "altText": "Passerelle",
+      "description": "Passerelle",
+      "url": "https://vacations.aircanada.com/.imaging/focalarea/{VARIATION}/{SIZE}/dam/jcr:ee04946c-4d06-4b99-88ac-1e2a8c61a951/Impressive-Punta-Cana-202310-PUJIPS-01_Walkway.jpg"
+     }
+    ]
+   },
+   "rooms": {
+    "TROP": {
+     "mealPlanCode": "AI",
+     "mealPlanName": "Formule tout-inclus",
+     "occupancyDetails": "1 à 3 adultes, 2 adultes et 2 enfants, 3 adultes et 1 enfant",
+     "maxOccupancy": "4"
+    }
+   }
+  },
+  "PUJCAR": {
+   "name": "Melia Caribe Beach Resort",
+   "starCategory": 4.5,
+   "destination": "Punta Cana",
+   "destinationId": "10",
+   "rating": {
+    "ratingImageUrl": "https://www.tripadvisor.com/img/cdsi/img2/ratings/traveler/4.0-66925-5.svg",
+    "reviews": 10149,
+    "source": "TA",
+    "value": 4.1
+   },
+   "media": {
+    "images": [
+     {
+      "altText": "Piscine principale",
+      "description": "Piscine principale",
+      "url": "https://vacations.aircanada.com/.imaging/focalarea/{VARIATION}/{SIZE}/dam/jcr:fad42c3d-3da5-41e1-adac-8c511a2eba52/Meliá-Caribe-Beach-Resort-202305-PUJCAR-01_Main-Pool.jpg"
+     }
+    ]
+   },
+   "rooms": {
+    "JRST": {
+     "mealPlanCode": "AI",
+     "mealPlanName": "Formule tout-inclus",
+     "occupancyDetails": "1 à 3 adultes, 3 adultes et 1 enfant, 2 adultes et 2 enfants",
+     "maxOccupancy": "4"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,398 @@
+{
+ "packageResults": {
+  "pagination": {
+   "totalResults": "174",
+   "totalPage": 18,
+   "page": 0,
+   "numPerPage": 10
+  },
+  "rows": [
+   {
+    "package": {
+     "gatewayId": "YQB",
+     "destinationId": "POP",
+     "duration": "7",
+     "depDate": "2027-07-12",
+     "retArriveDate": "2027-07-19",
+     "touroptCode": "VAT",
+     "hotel": {
+      "hotelId": "1714",
+      "hotelName": "Viva Tangerine By Wyndham",
+      "hotelRating": "4",
+      "hotelLocId": "13",
+      "shortDesc": "Chambre Superieure",
+      "hotelImgId": "1714",
+      "location": {
+       "address": {
+        "ad1": null,
+        "city": "Cabarete",
+        "country": "Dominican Republic"
+       },
+       "nearAirportCode": "POP"
+      },
+      "extHotelId": null
+     }
+    },
+    "rateInfo": {
+     "pricingInfo": {
+      "passengers": {
+       "ADT": {
+        "quantity": 2,
+        "base": "1011.60",
+        "tax": "592.00",
+        "total": "1603.60"
+       },
+       "C07": {
+        "quantity": 1,
+        "base": "381.20",
+        "tax": "592.00",
+        "total": "973.20",
+        "priceBreakdown": [
+         {
+          "quantity": 1,
+          "base": "381.20",
+          "tax": "592.00",
+          "total": "973.20"
+         }
+        ]
+       },
+       "C10": {
+        "quantity": 1,
+        "base": "381.20",
+        "tax": "592.00",
+        "total": "973.20",
+        "priceBreakdown": [
+         {
+          "quantity": 1,
+          "base": "381.20",
+          "tax": "592.00",
+          "total": "973.20"
+         }
+        ]
+       }
+      },
+      "total": "5153.60",
+      "perPerson": {
+       "base": "696.40",
+       "tax": "592.00",
+       "total": "1288.40"
+      }
+     },
+     "attr": {
+      "numOfPax": 4,
+      "numOfRoom": "1",
+      "mealtypeCode": "FCTC",
+      "occupancy": "D",
+      "roomDescription": "CHAMBRE SUPERIEURE"
+     }
+    }
+   },
+   {
+    "package": {
+     "gatewayId": "YQB",
+     "destinationId": "POP",
+     "duration": "7",
+     "depDate": "2027-07-12",
+     "retArriveDate": "2027-07-19",
+     "touroptCode": "VAT",
+     "hotel": {
+      "hotelId": "776",
+      "hotelName": "Vh Gran Ventana Beach Resort",
+      "hotelRating": "4",
+      "hotelLocId": "8",
+      "shortDesc": "Chambre Superieure",
+      "hotelImgId": "776",
+      "location": {
+       "address": {
+        "ad1": null,
+        "city": "Puerto Plata",
+        "country": "Dominican Republic"
+       },
+       "nearAirportCode": "POP"
+      },
+      "extHotelId": null
+     }
+    },
+    "rateInfo": {
+     "pricingInfo": {
+      "passengers": {
+       "ADT": {
+        "quantity": 2,
+        "base": "1100.25",
+        "tax": "592.00",
+        "total": "1692.25"
+       },
+       "C07": {
+        "quantity": 1,
+        "base": "381.20",
+        "tax": "592.00",
+        "total": "973.20",
+        "priceBreakdown": [
+         {
+          "quantity": 1,
+          "base": "381.20",
+          "tax": "592.00",
+          "total": "973.20"
+         }
+        ]
+       },
+       "C10": {
+        "quantity": 1,
+        "base": "735.80",
+        "tax": "592.00",
+        "total": "1327.80",
+        "priceBreakdown": [
+         {
+          "quantity": 1,
+          "base": "735.80",
+          "tax": "592.00",
+          "total": "1327.80"
+         }
+        ]
+       }
+      },
+      "total": "5685.50",
+      "perPerson": {
+       "base": "829.38",
+       "tax": "592.00",
+       "total": "1421.38"
+      }
+     },
+     "attr": {
+      "numOfPax": 4,
+      "numOfRoom": "1",
+      "mealtypeCode": "FCTC",
+      "occupancy": "D",
+      "roomDescription": "CHAMBRE SUPERIEURE"
+     }
+    }
+   },
+   {
+    "package": {
+     "gatewayId": "YQB",
+     "destinationId": "POP",
+     "duration": "7",
+     "depDate": "2027-07-12",
+     "retArriveDate": "2027-07-19",
+     "touroptCode": "VAT",
+     "hotel": {
+      "hotelId": "10890",
+      "hotelName": "Viva Heavens By Wyndham",
+      "hotelRating": "4",
+      "hotelLocId": "8",
+      "shortDesc": "Chambre Nirvana",
+      "hotelImgId": "10890",
+      "location": {
+       "address": {
+        "ad1": null,
+        "city": "Puerto Plata",
+        "country": "Dominican Republic"
+       },
+       "nearAirportCode": "POP"
+      },
+      "extHotelId": null
+     }
+    },
+    "rateInfo": {
+     "pricingInfo": {
+      "passengers": {
+       "ADT": {
+        "quantity": 2,
+        "base": "1100.25",
+        "tax": "592.00",
+        "total": "1692.25"
+       },
+       "C07": {
+        "quantity": 1,
+        "base": "716.10",
+        "tax": "592.00",
+        "total": "1308.10",
+        "priceBreakdown": [
+         {
+          "quantity": 1,
+          "base": "716.10",
+          "tax": "592.00",
+          "total": "1308.10"
+         }
+        ]
+       },
+       "C10": {
+        "quantity": 1,
+        "base": "716.10",
+        "tax": "592.00",
+        "total": "1308.10",
+        "priceBreakdown": [
+         {
+          "quantity": 1,
+          "base": "716.10",
+          "tax": "592.00",
+          "total": "1308.10"
+         }
+        ]
+       }
+      },
+      "total": "6000.70",
+      "perPerson": {
+       "base": "908.18",
+       "tax": "592.00",
+       "total": "1500.18"
+      }
+     },
+     "attr": {
+      "numOfPax": 4,
+      "numOfRoom": "1",
+      "mealtypeCode": "FCTC",
+      "occupancy": "D",
+      "roomDescription": "CHAMBRE NIRVANA"
+     }
+    }
+   }
+  ],
+  "extras": {
+   "trustyouReviews": {
+    "776": {
+     "reviews_count": 1727,
+     "summary": {
+      "score": "85"
+     }
+    },
+    "1714": {
+     "reviews_count": 1738,
+     "summary": {
+      "score": "78"
+     }
+    },
+    "10890": {
+     "reviews_count": 1076,
+     "summary": {
+      "score": "86"
+     }
+    }
+   },
+   "hotelImages": {
+    "776": "https://s3.amazonaws.com/hotel-images-v1/img/hotellistings/776_vh_grand_ventana_P.jpg",
+    "1714": "https://s3.amazonaws.com/hotel-images-v1/img/hotellistings/1714_viva_wyndham_tangerine_16_P.jpg",
+    "10890": "https://s3.amazonaws.com/hotel-images-v1/img/hotellistings/vivawyndhamv4_P.jpg"
+   },
+   "tourOperator": {
+    "CAH": "Caribe Sol",
+    "CLM": "Club Med",
+    "HOL": "Hola Sun",
+    "NOL": "Nolitours",
+    "POR": "Porter Escapes",
+    "SGN": "Signature Vacances",
+    "SQV": "Sunquest Vacations",
+    "SWG": "Sunwing Vacations",
+    "SUW": "Sunwing Vacations",
+    "SWE": "Sunwing Vacations",
+    "TMR": "Tours Mont-Royal",
+    "VAC": "Air Canada Vacations",
+    "VAE": "Air Canada Vacations",
+    "VAX": "Air Canada Vacations",
+    "VAT": "Transat Holidays",
+    "WJV": "Westjet Vacations",
+    "WJS": "Westjet Vacations",
+    "VWQ": "WestJet Vacations Quebec",
+    "TBA": "TravelBrands"
+   },
+   "priceMatrics": {
+    "detail": [
+     {
+      "date": "20270709",
+      "dateFormat": {
+       "Y-m-d": "2027-07-09"
+      },
+      "rating": [
+       "---",
+       "---",
+       "---",
+       "---",
+       "---",
+       "---",
+       {
+        "value": "4",
+        "min_price": 1877,
+        "hotel": {
+         "destination": "Punta Cana",
+         "meal_plan": "TOUT INCLUS",
+         "duration": 7,
+         "id": 1596,
+         "name": "OCCIDENTAL CARIBE"
+        }
+       },
+       {
+        "value": "4.5",
+        "min_price": 1929,
+        "hotel": {
+         "destination": "Riviera Maya",
+         "meal_plan": "TOUT INCLUS",
+         "duration": 7,
+         "id": 2739,
+         "name": "OCEAN CORAL RIVIERA CANCUN"
+        }
+       },
+       {
+        "value": "5",
+        "min_price": 2054,
+        "hotel": {
+         "destination": "Punta Cana",
+         "meal_plan": "TOUT INCLUS",
+         "duration": 7,
+         "id": 1016,
+         "name": "CARIBE DELUXE PRINCESS"
+        }
+       }
+      ]
+     },
+     {
+      "date": "20270710",
+      "dateFormat": {
+       "Y-m-d": "2027-07-10"
+      },
+      "rating": [
+       "---",
+       "---",
+       "---",
+       "---",
+       "---",
+       "---",
+       {
+        "value": "4",
+        "min_price": 1836,
+        "hotel": {
+         "destination": "Santo Domingo",
+         "meal_plan": "TOUT INCLUS",
+         "duration": 7,
+         "id": 10899,
+         "name": "HODELPA GARDEN SUITES"
+        }
+       },
+       {
+        "value": "4.5",
+        "min_price": 1989,
+        "hotel": {
+         "destination": "Riviera Maya",
+         "meal_plan": "TOUT INCLUS",
+         "duration": 7,
+         "id": 2739,
+         "name": "OCEAN CORAL RIVIERA CANCUN"
+        }
+       },
+       {
+        "value": "5",
+        "min_price": 2054,
+        "hotel": {
+         "destination": "Punta Cana",
+         "meal_plan": "TOUT INCLUS",
+         "duration": 7,
+         "id": 1016,
+         "name": "CARIBE DELUXE PRINCESS"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

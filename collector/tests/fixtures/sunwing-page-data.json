@@ -1,0 +1,118 @@
+{
+ "result": {
+  "data": {
+   "page": {
+    "promotionRule": {
+     "merchandising": {
+      "YUL": {
+       "PromotionGroups": [
+        {
+         "Offers": [
+          {
+           "AccommodationInfo": {
+            "AccommodationCode": "POPCPB",
+            "AccommodationName": "Cofresi Palm Beach Resort and Spa",
+            "StarRating": 3.5
+           },
+           "CalendarLink": "https://book.sunwing.ca/cgi-bin/calendrier-lowest-price.cgi?gateway_dep=YUL&dest_dep=8&no_hotel=10018&date_dep=20270616&duration=7&searchtype=PA&code_ag=rds&language=fr",
+           "DeepLink": "https://book.sunwing.ca/cgi-bin/handler.cgi?gateway_dep=YUL&dest_dep=ALL&no_hotel=10018&date_dep=20270616&duration=7&price_max=999999&searchtype=PA&code_ag=rds&language=fr&swg_engine=1&nb_rooms=1&nb_adult_forf=2&nb_adult=2&nb_child_forf=0&nb_child=0",
+           "DepartureDate": "2027-06-16T00:00:00",
+           "Destination": {
+            "Name": "Puerto Plata",
+            "ProviderCode": "8",
+            "CountryName": "République dominicaine"
+           },
+           "Duration": 7,
+           "Gateway": {
+            "Code": "YUL",
+            "Name": "Montreal"
+           },
+           "Collection": [
+            {
+             "collectionName": {
+              "NameOfTheConceptOrCollection": "Nouvel Hôtel"
+             }
+            },
+            {
+             "collectionName": {
+              "NameOfTheConceptOrCollection": "Exclusif"
+             }
+            }
+           ],
+           "MealPlan": "Tout inclus",
+           "OfferType": "Package",
+           "Price": 1335,
+           "RegPrice": 1595,
+           "tax": "taxes et frais incl.",
+           "SaveUpto": 16
+          },
+          {
+           "AccommodationInfo": {
+            "AccommodationCode": "POPCMB",
+            "AccommodationName": "Casa Marina Sosua Trademark by Wyndham All Inclusive",
+            "StarRating": 3.5
+           },
+           "CalendarLink": "https://book.sunwing.ca/cgi-bin/calendrier-lowest-price.cgi?gateway_dep=YUL&dest_dep=8&no_hotel=2756&date_dep=20270616&duration=7&searchtype=PA&code_ag=rds&language=fr",
+           "DeepLink": "https://book.sunwing.ca/cgi-bin/handler.cgi?gateway_dep=YUL&dest_dep=ALL&no_hotel=2756&date_dep=20270616&duration=7&price_max=999999&searchtype=PA&code_ag=rds&language=fr&swg_engine=1&nb_rooms=1&nb_adult_forf=2&nb_adult=2&nb_child_forf=0&nb_child=0",
+           "DepartureDate": "2027-06-16T00:00:00",
+           "Destination": {
+            "Name": "Puerto Plata",
+            "ProviderCode": "8",
+            "CountryName": "République dominicaine"
+           },
+           "Duration": 7,
+           "Gateway": {
+            "Code": "YUL",
+            "Name": "Montreal"
+           },
+           "Collection": [],
+           "MealPlan": "Tout inclus",
+           "OfferType": "Package",
+           "Price": 1355,
+           "RegPrice": 1575,
+           "tax": "taxes et frais incl.",
+           "SaveUpto": 13
+          },
+          {
+           "AccommodationInfo": {
+            "AccommodationCode": "POPLFT",
+            "AccommodationName": "Lifestyle Tropical Beach Resort and Spa",
+            "StarRating": 3.5
+           },
+           "CalendarLink": "https://book.sunwing.ca/cgi-bin/calendrier-lowest-price.cgi?gateway_dep=YUL&dest_dep=8&no_hotel=1792&date_dep=20270616&duration=7&searchtype=PA&code_ag=rds&language=fr",
+           "DeepLink": "https://book.sunwing.ca/cgi-bin/handler.cgi?gateway_dep=YUL&dest_dep=ALL&no_hotel=1792&date_dep=20270616&duration=7&price_max=999999&searchtype=PA&code_ag=rds&language=fr&swg_engine=1&nb_rooms=1&nb_adult_forf=2&nb_adult=2&nb_child_forf=0&nb_child=0",
+           "DepartureDate": "2027-06-16T00:00:00",
+           "Destination": {
+            "Name": "Puerto Plata",
+            "ProviderCode": "8",
+            "CountryName": "République dominicaine"
+           },
+           "Duration": 7,
+           "Gateway": {
+            "Code": "YUL",
+            "Name": "Montreal"
+           },
+           "Collection": [
+            {
+             "collectionName": {
+              "NameOfTheConceptOrCollection": "Exclusif"
+             }
+            }
+           ],
+           "MealPlan": "Tout inclus",
+           "OfferType": "Package",
+           "Price": 1395,
+           "RegPrice": 1655,
+           "tax": "taxes et frais incl.",
+           "SaveUpto": 15
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

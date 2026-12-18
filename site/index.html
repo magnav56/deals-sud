@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f2ea" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16120e" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Le Sud, été 2027 — meilleurs tout inclus</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='14' r='7' fill='%23e0703f'/%3E%3Cpath d='M3 25c4-3 8-3 13 0s9 3 13 0' stroke='%23257de0' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#deals">Aller aux meilleurs deals</a>
+
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">Tout inclus · 7 nuits · 4 étoiles et plus · sauf Cuba</p>
+      <h1><svg class="sun" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="14" r="7"/><path d="M3 25c4-3 8-3 13 0s9 3 13 0"/></svg>Le Sud, été&nbsp;2027</h1>
+      <p class="updated" id="updated">Chargement des prix…</p>
+      <p class="status" id="status" hidden></p>
+      <p class="sample-note" id="sample-note" hidden>Données d’exemple : ces prix ne sont pas réels.</p>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="wrap">
+      <fieldset class="toggle" id="party-toggle">
+        <legend class="sr-only">Pour qui afficher les prix</legend>
+        <input type="radio" name="party" id="party-family4" value="family4" checked>
+        <label for="party-family4"><span>Famille de 4</span><small>2 adultes + 2 enfants</small></label>
+        <input type="radio" name="party" id="party-adults2" value="adults2">
+        <label for="party-adults2"><span>2 adultes</span><small>chambre double</small></label>
+      </fieldset>
+    </div>
+  </div>
+
+  <main id="main" class="wrap">
+    <section class="section" id="alerts" aria-labelledby="alerts-h">
+      <h2 id="alerts-h">Alertes</h2>
+      <div id="alerts-body"></div>
+    </section>
+
+    <section class="section" id="deals" aria-labelledby="deals-h" tabindex="-1">
+      <h2 id="deals-h">Meilleurs deals</h2>
+      <p class="section-sub" id="deals-sub"></p>
+      <ol class="cards" id="deal-list"></ol>
+      <div class="more-wrap"><button type="button" class="btn btn-quiet" id="more" hidden>Voir plus</button></div>
+    </section>
+
+    <section class="section" id="days" aria-labelledby="days-h">
+      <h2 id="days-h">Prix par jour de départ</h2>
+      <p class="section-sub" id="days-sub"></p>
+      <div id="chart"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap" id="foot">
+      <p id="foot-prices">Prix totaux en dollars canadiens, taxes incluses, pour 7&nbsp;nuits en tout inclus avec vol.</p>
+      <p>Les prix changent souvent : confirmez toujours le prix et les dates sur le site de réservation avant de payer.</p>
+      <p id="foot-window"></p>
+      <p id="foot-tracking"></p>
+    </div>
+  </footer>
+
+  <noscript><p class="wrap">Cette page a besoin de JavaScript pour afficher les prix.</p></noscript>
+</body>
+</html>

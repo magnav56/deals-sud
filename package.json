@@ -1,0 +1,13 @@
+{
+  "name": "deals-sud",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tout inclus dans le sud, été 2027: collecte des prix (YUL/YQB) et site statique",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "collect": "node collector/run.mjs",
+    "collect:dev": "node collector/run.mjs --out data/deals.dev.json",
+    "test": "node --test collector/tests/*.test.mjs"
+  }
+}

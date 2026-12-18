@@ -1,0 +1,148 @@
+{
+ "products": [
+  {
+   "hotel_name": "Iberostar Selection Coral Bavaro",
+   "acv_hotel_id": "PUJISC",
+   "tts_hotel_id": "11957",
+   "hotel_city": "Plage de Bávaro",
+   "price": 2299,
+   "departure_date": "2027-08-30",
+   "return_date": "2027-09-06",
+   "nb_nights": "7",
+   "images": [
+    {
+     "description": "piscine",
+     "link_large": "https://vacations.aircanada.com/.imaging/focalarea/cinema/1200x/dam/jcr:1cfea7bb-d07c-4362-ab8c-848e4122ce4f/Coral-Level-at-Iberostar-Selection-Bavaro-202307-PUJCLI-01_Pool.jpg"
+    }
+   ],
+   "action_url": "https://vacations.aircanada.com/fr/forfaits/produit-details?departureLocationName=A%C3%A9roport+intl+Jean-Lesage+de+Qu%C3%A9bec+%28YQB%29&departureLocationLatitude=46.7911&cabinClass=economy&departingDateTime=30/08/2027&arrivalLocationFilterCodes=&numberOfRooms=1&language=fr&arrivalLocationPlaceId=PUJISC&arrivalLocationLongitude=-68.45082&radius=&arrivalLocationSuggestionType=HOTEL&returnDateTime=06/09/2027&departureLocation=YQB&dest_dep=10&arrivalLocationLatitude=18.7156&no_hotel=11957&nb_adult=2&departureLocationSuggestionType=AIRPORTGROUP&arrivalLocation=Iberostar+Selection+Coral+Bavaro&q=&departureLocationLongitude=-71.3933&tripType=RETURN&nb_child=0&departureLocationPlaceId=YQB&arrivalLocationDistanceSort=HOTEL&arrivalLocationName=Iberostar+Selection+Coral+Bavaro&r0=2-adult-0&promo=yes&bookingStartPoint=Package+Promo+Page",
+   "room": {
+    "mealPlanCode": "AI",
+    "mealPlanName": "Formule tout-inclus",
+    "occupancyDetails": "1 à 3 adultes, 2 adultes et 2 enfants, 3 adultes et 1 enfant",
+    "maxOccupancy": "4"
+   },
+   "rating": {
+    "rating": 4.5,
+    "reviews": 906,
+    "ratingImageUrl": "https://www.tripadvisor.com/img/cdsi/img2/ratings/traveler/4.5-66925-5.svg",
+    "hotelId": "PUJISC"
+   },
+   "star_category": "4.5",
+   "idealFor": [
+    "family",
+    "weddings-and-honeymoons",
+    "spa",
+    "2SLGBTQIA-resorts"
+   ]
+  },
+  {
+   "hotel_name": "Grand Bavaro Princess",
+   "acv_hotel_id": "PUJGBP",
+   "tts_hotel_id": "1164",
+   "hotel_city": "Playa del Cortecito",
+   "price": 2019,
+   "departure_date": "2027-08-30",
+   "return_date": "2027-09-06",
+   "nb_nights": "7",
+   "images": [
+    {
+     "description": "Repas en plein air",
+     "link_large": "https://vacations.aircanada.com/.imaging/focalarea/cinema/1200x/dam/jcr:cd9207c5-6d79-45f4-b3b9-5e3a582aaf7c/Grand-Bavaro-Princess-202308-PUJGBP-01_Outdoor-Dining.jpg"
+    }
+   ],
+   "action_url": "https://vacations.aircanada.com/fr/forfaits/produit-details?departureLocationName=A%C3%A9roport+intl+Jean-Lesage+de+Qu%C3%A9bec+%28YQB%29&departureLocationLatitude=46.7911&cabinClass=economy&departingDateTime=30/08/2027&arrivalLocationFilterCodes=&numberOfRooms=1&language=fr&arrivalLocationPlaceId=PUJGBP&arrivalLocationLongitude=-68.43637&radius=&arrivalLocationSuggestionType=HOTEL&returnDateTime=06/09/2027&departureLocation=YQB&dest_dep=10&arrivalLocationLatitude=18.699558&no_hotel=1164&nb_adult=2&departureLocationSuggestionType=AIRPORTGROUP&arrivalLocation=Grand+Bavaro+Princess&q=&departureLocationLongitude=-71.3933&tripType=RETURN&nb_child=0&departureLocationPlaceId=YQB&arrivalLocationDistanceSort=HOTEL&arrivalLocationName=Grand+Bavaro+Princess&r0=2-adult-0&promo=yes&bookingStartPoint=Package+Promo+Page",
+   "room": {
+    "mealPlanCode": "AI",
+    "mealPlanName": "Formule tout-inclus",
+    "occupancyDetails": "1 à 3 adultes, 2 adultes et 2 enfants, 3 adultes et 1 enfant, 1 adulte et 3 enfants",
+    "maxOccupancy": "4"
+   },
+   "rating": {
+    "rating": 4.2,
+    "reviews": 18067,
+    "ratingImageUrl": "https://www.tripadvisor.com/img/cdsi/img2/ratings/traveler/4.0-66925-5.svg",
+    "hotelId": "PUJGBP"
+   },
+   "star_category": "5",
+   "idealFor": [
+    "family",
+    "spa",
+    "weddings-and-honeymoons"
+   ]
+  },
+  {
+   "hotel_name": "Iberostar Waves Dominicana",
+   "acv_hotel_id": "PUJIWD",
+   "tts_hotel_id": "863",
+   "hotel_city": "Bávaro",
+   "price": 1779,
+   "departure_date": "2027-08-30",
+   "return_date": "2027-09-06",
+   "nb_nights": "7",
+   "images": [
+    {
+     "description": "Piscine",
+     "link_large": "https://vacations.aircanada.com/.imaging/focalarea/cinema/1200x/dam/jcr:57a34ead-1081-4e4d-91c6-7f268ae0da4a/Iberostar-Dominicana-PUJIDM-202404-01_Pool.jpg"
+    }
+   ],
+   "action_url": "https://vacations.aircanada.com/fr/forfaits/produit-details?departureLocationName=A%C3%A9roport+intl+Jean-Lesage+de+Qu%C3%A9bec+%28YQB%29&departureLocationLatitude=46.7911&cabinClass=economy&departingDateTime=30/08/2027&arrivalLocationFilterCodes=&numberOfRooms=1&language=fr&arrivalLocationPlaceId=PUJIWD&arrivalLocationLongitude=-68.45283&radius=&arrivalLocationSuggestionType=HOTEL&returnDateTime=06/09/2027&departureLocation=YQB&dest_dep=10&arrivalLocationLatitude=18.71506&no_hotel=863&nb_adult=2&departureLocationSuggestionType=AIRPORTGROUP&arrivalLocation=Iberostar+Waves+Dominicana&q=&departureLocationLongitude=-71.3933&tripType=RETURN&nb_child=0&departureLocationPlaceId=YQB&arrivalLocationDistanceSort=HOTEL&arrivalLocationName=Iberostar+Waves+Dominicana&r0=2-adult-0&promo=yes&bookingStartPoint=Package+Promo+Page",
+   "room": {
+    "mealPlanCode": "AI",
+    "mealPlanName": "Formule tout-inclus",
+    "occupancyDetails": "1 à 3 adultes, 3 adultes et 1 enfant, 2 adultes et 2 enfants",
+    "maxOccupancy": "4"
+   },
+   "rating": {
+    "rating": 4.3,
+    "reviews": 10563,
+    "ratingImageUrl": "https://www.tripadvisor.com/img/cdsi/img2/ratings/traveler/4.5-66925-5.svg",
+    "hotelId": "PUJIWD"
+   },
+   "star_category": "4",
+   "idealFor": [
+    "family",
+    "spa",
+    "weddings-and-honeymoons",
+    "perks-for-groups",
+    "2SLGBTQIA-resorts"
+   ]
+  },
+  {
+   "hotel_name": "Bahia Principe Escape Bouganville",
+   "acv_hotel_id": "LRMBLB",
+   "tts_hotel_id": "10355",
+   "hotel_city": "Ramón Santana",
+   "price": 1839,
+   "departure_date": "2027-08-30",
+   "return_date": "2027-09-06",
+   "nb_nights": "7",
+   "images": [
+    {
+     "description": "Vue aérienne",
+     "link_large": "https://vacations.aircanada.com/.imaging/focalarea/cinema/1200x/dam/jcr:bb3487d0-4302-4a49-9999-33cf8e483f32/Bahia-Principe-Luxury-Bouganville-LRMBLB-202305-01_Aerial-View.jpg"
+    }
+   ],
+   "action_url": "https://vacations.aircanada.com/fr/forfaits/produit-details?departureLocationName=A%C3%A9roport+intl+Jean-Lesage+de+Qu%C3%A9bec+%28YQB%29&departureLocationLatitude=46.7911&cabinClass=economy&departingDateTime=30/08/2027&arrivalLocationFilterCodes=&numberOfRooms=1&language=fr&arrivalLocationPlaceId=LRMBLB&arrivalLocationLongitude=-69.190307&radius=&arrivalLocationSuggestionType=HOTEL&returnDateTime=06/09/2027&departureLocation=YQB&dest_dep=73&arrivalLocationLatitude=18.435156&no_hotel=10355&nb_adult=2&departureLocationSuggestionType=AIRPORTGROUP&arrivalLocation=Bahia+Principe+Escape+Bouganville&q=&departureLocationLongitude=-71.3933&tripType=RETURN&nb_child=0&departureLocationPlaceId=YQB&arrivalLocationDistanceSort=HOTEL&arrivalLocationName=Bahia+Principe+Escape+Bouganville&r0=2-adult-0&promo=yes&bookingStartPoint=Package+Promo+Page",
+   "room": {
+    "mealPlanCode": "AI",
+    "mealPlanName": "Formule tout-inclus",
+    "occupancyDetails": "1 à 3 adultes",
+    "maxOccupancy": "3"
+   },
+   "rating": {
+    "rating": 4.2,
+    "reviews": 4652,
+    "ratingImageUrl": "https://www.tripadvisor.com/img/cdsi/img2/ratings/traveler/4.0-66925-5.svg",
+    "hotelId": "LRMBLB"
+   },
+   "star_category": "5",
+   "idealFor": [
+    "adults-only",
+    "spa",
+    "weddings-and-honeymoons",
+    "2SLGBTQIA-resorts"
+   ]
+  }
+ ]
+}
