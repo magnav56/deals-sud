@@ -40,14 +40,14 @@ export function buildReference(deals) {
  *  price (0..1)
  *    relative = how cheap vs the reference price of comparable offers:
  *               ratio = price / reference; ratio 0.7 -> 1, 1.0 -> 0.5, 1.3 -> 0
- *    family4  : 0.6 x relative + 0.4 x budget fit, where budget fit is 0 at maxShown (5500 $),
- *               0.4 at the budget (5000 $) and 1 at 85 % of the budget (4250 $)
+ *    family4  : 0.6 x relative + 0.4 x budget fit, where budget fit is 0 at maxShown (6000 $),
+ *               0.4 at the budget (5500 $) and 1 at 85 % of the budget (4675 $)
  *    adults2  : relative only
  *  reputation (0..1)
  *    0.8 x rating part (0-5 scale: TripAdvisor, or TrustYou / 20; 3.5 -> 0, 5.0 -> 1) + 0.2 x review volume (log10(reviews)/4)
  *    no rating at all -> 0.35
  *  stars (0..1): 4 -> 0.33, 4.5 -> 0.67, 5 -> 1
- *  family bonus: +15 when the total is within the budget (5000 $), so deals within the budget
+ *  family bonus: +15 when the total is within the budget (5500 $), so deals within the budget
  *               rank above those between the budget and maxShown
  *  penalties: -5 for a buffer-week departure, -5 for a missing rating
  */

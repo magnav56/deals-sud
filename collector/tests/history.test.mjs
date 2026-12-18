@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { config as cfg } from '../config.mjs';
+import { config as liveCfg } from '../config.mjs';
+// The fixtures are written around a 5000 $ budget and a 5500 $ display cap: pin them so the tests
+// check the logic, whatever the real trip settings in config.mjs are.
+const cfg = { ...liveCfg, family: { ...liveCfg.family, budget: 5000, maxShown: 5500 } };
 import { dealKey, parseKey, recordObservation, summarize, computeFlags, alertsFor, mergeAlerts, pruneHistory } from '../lib/history.mjs';
 
 const deal = { id: 'family4_aircanada_PUJSUN_YUL_2027-07-07_7n', party: 'family4', gateway: 'YUL', departDate: '2027-07-07', hotel: { name: 'Sunscape Coco Punta Cana', destination: 'Punta Cana' } };

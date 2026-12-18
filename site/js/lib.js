@@ -6,7 +6,7 @@ export const GATEWAYS = ['YUL', 'YQB'];
 export const GATEWAY_CITY = { YUL: 'Montréal', YQB: 'Québec' };
 
 const DEFAULT_WINDOW = { coreStart: '2027-07-01', coreEnd: '2027-08-14', bufferStart: '2027-06-24', bufferEnd: '2027-08-21' };
-const DEFAULT_FAMILY = { adults: 2, childAges: [10, 7], budget: 5000, maxShown: 5500 };
+const DEFAULT_FAMILY = { adults: 2, childAges: [10, 7], budget: 5500, maxShown: 6000 };
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
 
 // ---------- petites aides ----------

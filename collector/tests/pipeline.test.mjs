@@ -2,7 +2,10 @@
 // alerts, byDay, idempotence of same-day reruns and the output contract.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { config as cfg } from '../config.mjs';
+import { config as liveCfg } from '../config.mjs';
+// The fixtures are written around a 5000 $ budget and a 5500 $ display cap: pin them so the tests
+// check the logic, whatever the real trip settings in config.mjs are.
+const cfg = { ...liveCfg, family: { ...liveCfg.family, budget: 5000, maxShown: 5500 } };
 import { ingest, pruneAll, buildDeals, buildByDay, buildOutput } from '../lib/pipeline.mjs';
 import { validateOutput } from '../lib/validate.mjs';
 import { byId as adapters } from '../sources/index.mjs';

@@ -13,7 +13,7 @@ export const config = {
     bufferStart: '2027-06-24', // buffer week before (inCoreWindow = false)
     bufferEnd: '2027-08-21', // buffer week after (inCoreWindow = false)
   },
-  family: { adults: 2, childAges: [10, 7], budget: 5000, maxShown: 5500 },
+  family: { adults: 2, childAges: [10, 7], budget: 5500, maxShown: 6000 },
   parties: {
     family4: { adults: 2, childAges: [10, 7], size: 4 },
     adults2: { adults: 2, childAges: [], size: 2 },
@@ -102,7 +102,7 @@ export const config = {
   // ---- History, publication, alerts -------------------------------------------------------
   history: {
     pruneUnseenDays: 21, // forget a deal not seen for 3 weeks
-    familyCap: 6500, // keep family history up to this total (published list stops at maxShown)
+    familyCap: 7000, // keep family history up to this total (published list stops at maxShown)
     adults2PerDay: 12, // keep the N cheapest adults2 offers per gateway/day each run
     maxSeriesPoints: 60, // trimmed in the output (the stored series is pruned with the deal)
   },

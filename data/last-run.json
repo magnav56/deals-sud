@@ -1,7 +1,7 @@
 {
  "day": "2026-12-18",
- "finishedAt": "2026-12-18T16:53:00.281Z",
- "seconds": 28,
+ "finishedAt": "2026-12-18T20:02:57.811Z",
+ "seconds": 30,
  "requests": 18,
  "requestsByHost": {
   "www.sunwing.ca": 18
@@ -9,7 +9,7 @@
  "sources": {
   "sunwing": {
    "requests": 18,
-   "seconds": 28,
+   "seconds": 30,
    "raw": 14,
    "kept": 13,
    "tracked": 9,
@@ -21,19 +21,19 @@
     "adults2/YQB": 1
    },
    "pages": 18,
-   "rawOffers": 10063,
+   "rawOffers": 10064,
    "failedPages": 0
   }
  },
- "out": "deals.dev.json",
- "outBytes": 520228,
+ "out": "deals.json",
+ "outBytes": 872084,
  "deals": {
-  "family4": 61,
-  "family4UnderBudget": 3,
+  "family4": 340,
+  "family4UnderBudget": 61,
   "adults2": 300,
   "byGateway": {
-   "family4/YUL": 58,
-   "family4/YQB": 3,
+   "family4/YUL": 299,
+   "family4/YQB": 41,
    "adults2/YUL": 240,
    "adults2/YQB": 60
   }

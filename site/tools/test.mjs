@@ -158,7 +158,7 @@ test('cas limites : données absentes, vides ou invalides', () => {
     const d = L.normalizeData(bad);
     assert.equal(d.deals.length, 0);
     assert.equal(d.window.coreStart, '2027-07-01');
-    assert.equal(d.family.budget, 5000);
+    assert.equal(d.family.budget, 5500);
     for (const p of L.PARTIES) {
       assert.deepEqual(L.dailyMins(d, p), []);
       assert.deepEqual(L.groupByHotel(L.rankDeals(L.dealsForParty(d, p))), []);
