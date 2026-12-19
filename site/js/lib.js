@@ -196,6 +196,7 @@ function normDeal(d, i, win) {
     inCoreWindow: inCore,
     history: {
       firstSeen: dayStr(hist.firstSeen),
+      lastSeen: dayStr(hist.lastSeen),
       previousPrice: num(hist.previousPrice),
       lowestEver: lowestEver && lowestEver.price != null ? lowestEver : null,
       lowestSince: dayStr(hist.lowestSince),

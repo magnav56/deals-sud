@@ -13,7 +13,7 @@ budget 5500 $, affichage jusqu’à 6000 $) et pour 2 adultes.
 | `collector/sources/` | One adapter per source (`sunwing.mjs`, `redtag.mjs`, `aircanada.mjs`) plus the registry `index.mjs`. |
 | `collector/lib/` | Pure logic: dates, filters, history/flags/alerts, scoring, same-hotel matching across sources, output validation, file writing. |
 | `collector/tests/` | `node --test` tests with fixtures (no network). |
-| `collector/tools/verify-links.mjs` | Optional spot-check: opens a few booking links (Air Canada API, Red Tag search) and compares hotel, day, occupancy and price. |
+| `collector/tools/verify-links.mjs` | Optional spot-check: opens a few booking links (Air Canada API; Red Tag search + its price verification step) and compares hotel, day, occupancy and price. |
 | `data/` | State kept between runs: `history.json` (price series + alerts), `catalog.json` (hotels), `state.json` (source scheduling + per-day minimums), `last-run.json` (stats of the last run). |
 | `site/` | Static site; reads `site/data/deals.json`, written by the collector. |
 | `research/` | Notes and probe scripts from the source investigation. |
@@ -28,16 +28,16 @@ node collector/run.mjs --out data/deals.dev.json
 node collector/run.mjs --max-requests 100      # smaller request budget (default 400)
 node collector/run.mjs --only redtag           # one source (or a,b); the others keep their last data
 npm test                                       # unit tests (no network)
-node collector/tools/verify-links.mjs data/deals.dev.json   # ~11 live requests
+node collector/tools/verify-links.mjs data/deals.dev.json   # ~15 live requests
 ```
 
 Other options: `--data-dir path` (state folder, default `data/`), `--today YYYY-MM-DD` (override the
 observation day, for testing), `--quiet`.
 
-A run takes about 15-20 minutes with the default budget (400 requests: Sunwing ~18, Red Tag 100,
-Air Canada ~280; sequential, at least 1.6 s between requests to the same host, 2 s on the Air Canada
-API and on Red Tag). Wall-clock guards: each source has a time limit (`maxMinutes`) and the run stops
-issuing requests after 24 minutes (`http.maxRunMinutes`), then writes what it has. Logs go to stderr. Exit code: 0 if at
+A run takes about 20-25 minutes with the default budget (400 requests: Sunwing ~18, Red Tag up to 100
+within 10 minutes, Air Canada ~280; sequential, at least 1.6 s between requests to the same host, 2 s on
+the Air Canada API and on Red Tag). Wall-clock guards: each source has a time limit (`maxMinutes`) and
+the run stops issuing requests after 27 minutes (`http.maxRunMinutes` 28), then writes what it has. Logs go to stderr. Exit code: 0 if at
 least one source succeeded, 1 if all failed, 2 if the output failed validation (nothing written).
 
 ### Scheduling
@@ -62,12 +62,29 @@ runs on the same day never add duplicate history points or alerts. The first eve
      every departure day gets queried over 5 runs), then the neighbouring days that the ±2-day price
      strip shows as cheaper. A family price is only published when it came back from the live search
      for that exact day with 2 adults + 10 and 7 years.
-- **Red Tag** (agency, sells Transat, Sunwing, Air Canada Vacations, WestJet, Sunquest...): one
-  family search per chosen day and gateway over every non-Cuba sun destination (fresh session each
-  search, 3-4 pages of 10), giving the exact family total, the real tour operator and a TrustYou score
-  (/100, published /20 on the 0-5 scale, rule >= 80/100 with >= 200 reviews); the +/- 3 day per-star
-  price grid and the per-hotel month calendars of the best family hotels feed the 2-adult list and
-  pick the cheapest days to family-search on the next run.
+- **Red Tag** (agency, sells Transat, Sunwing, Air Canada Vacations, WestJet, Sunquest...). Its search
+  results are a cached feed: on 2026-12-19 Sunquest packages came back up to +43 % (e.g. 5 001 $ shown,
+  7 188 $ at booking) when Red Tag's own "Continuer" button re-priced them, while Transat, Sunwing,
+  WestJet and Air Canada packages moved by 0 to ±2 %. So **only verified Red Tag prices are published**:
+  1. a few family searches per run (2 per gateway, every non-Cuba sun destination, fresh session,
+     3-4 pages of 10) give *candidates*: feed totals, real tour operator, TrustYou score (/100,
+     published /20 on the 0-5 scale, rule >= 80/100 with >= 200 reviews). Candidates stay in
+     `state.json` (`sources.redtag.cand`) and are never published;
+  2. each candidate worth listing is verified exactly as the site does when you click "Continuer":
+     hotel page (`search/hotel?sid&hotel_id`, every room/operator option) then
+     `verify/ajaxvfresults?sid&hotel_id&rid=<option>`, which returns the live total for 2 adults +
+     10 and 7 years (2 requests, 10-20 s). It stops there: no payment page, no booking or hold, no
+     personal data. A 2nd option is tried when the 1st came back dearer. That verified total is the
+     price stored, published, used for history, `byDay` and alerts;
+  3. order of verification: published Red Tag deals not verified today, then the best date of
+     each hotel, then the next dates (a hotel+operator whose verified price came back much higher has
+     its other feed prices corrected before ranking); the rest rotates over the next runs, grouped
+     by gateway and day (1 search page opens a session for several hotels);
+  4. a deal whose options are no longer sold is removed at once (history, alerts, `byDay`).
+  Red Tag no longer feeds the 2-adult list (its calendars and +/- 3 day grid are feed prices too,
+  e.g. 3 004 $ shown, 5 131 $ verified); the grid only picks the cheap days to search. The site shows
+  "prix vérifié le …" on Red Tag cards. A one-time migration (`redtag-verified-only`, recorded in
+  `history.migrations`) removed the Red Tag prices stored before this change.
 - **Sunwing**: static `page-data.json` feed of featured offers (2 adults, no rating). Its booking
   engine is behind bot protection and is never requested; links point to it for a human.
 - A bot challenge or 403 stops that source for the run (marked `ok: false`), never retried or bypassed.
@@ -77,7 +94,8 @@ runs on the same day never add duplicate history points or alerts. The first eve
 `site/data/deals.json` — see the contract in `collector/lib/validate.mjs` (checked before every write;
 the file is written atomically). Additions to the agreed shape: `deals[].history.lastSeen` and
 `deals[].hotel.ratingSource` (`tripadvisor` | `trustyou` | null). `operator` is the real tour operator
-(e.g. Transat Holidays for a Red Tag row), `source` the site the price came from.
+(e.g. Transat Holidays for a Red Tag row), `source` the site the price came from. For Red Tag,
+`history.lastSeen` is the day of the last price verification.
 The same hotel is recognised across sources (shared Softvoyage hotel id, else the name) and always
 shows one name and destination; when two sources have the same hotel, gateway, day and party only
 the cheaper row is listed (both stay in the history). A hotel without a score at one source borrows

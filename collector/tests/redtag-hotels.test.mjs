@@ -35,11 +35,10 @@ test('Red Tag rows: family total, real operator, TrustYou /100 -> /5', () => {
   assert.equal(v.mealPlan, 'AI');
   assert.equal(v.hotel.ext.loc, '13');
   assert.equal(rejectReason(v, cfg) === null || rejectReason(v, cfg) === 'reputation', true);
-  // the +/- 3 day per-star grid becomes adults2 prices (double occupancy x 2)
-  const grid = offers.filter(o => o.party === 'adults2');
-  assert.ok(grid.length >= 3);
-  assert.ok(grid.every(o => o.hotel.partial && o.priceTotal > 0));
-  assert.equal(grid.find(o => o.hotelId === '1596').priceTotal, 2 * 1877);
+  // no two-adult offers any more: the grid only helps pick days to search
+  assert.ok(offers.every(o => o.party === 'family4'));
+  const days = rt.gridDayPrices(results(), cfg);
+  assert.deepEqual(days, { '2027-07-09': 1877, '2027-07-10': 1836 }); // cheapest 4*+ per person per day
 });
 
 test('Red Tag: rows with other occupancy or another day are not family prices', () => {
@@ -48,19 +47,6 @@ test('Red Tag: rows with other occupancy or another day are not family prices', 
   j.packageResults.rows[1].package.depDate = '2027-07-13';
   const fam = rt.offersFromResults(j, { gateway: 'YQB', date: '2027-07-12', cfg }).filter(o => o.party === 'family4');
   assert.deepEqual(fam.map(o => o.hotelId), ['10890']);
-});
-
-test('Red Tag: grid offers are completed from known hotels, unknown ones dropped', () => {
-  const offers = rt.offersFromResults(results(), { gateway: 'YQB', date: '2027-07-12', cfg });
-  const catalog = { 'redtag:1596': { hotelId: '1596', source: 'redtag', name: 'Occidental Caribe', country: 'République dominicaine', destination: 'Punta Cana', rating: 4.3, reviewCount: 5000, ratingSource: 'trustyou', ext: { loc: '10', sv: '1596' } } };
-  const { offers: done, dropped } = rt.completeGridOffers(offers, catalog);
-  const oc = done.find(o => o.party === 'adults2' && o.hotelId === '1596');
-  assert.equal(oc.hotel.country, 'République dominicaine');
-  assert.equal(oc.hotel.rating, 4.3);
-  assert.equal(oc.hotel.partial, undefined);
-  assert.equal(rejectReason(oc, cfg), null);
-  assert.ok(dropped > 0);
-  assert.ok(done.every(o => !o.hotel.partial));
 });
 
 test('Red Tag booking link reopens that hotel, day and occupancy', () => {
@@ -80,12 +66,16 @@ test('Red Tag booking link reopens that hotel, day and occupancy', () => {
   assert.deepEqual(a.getAll('child[]'), []);
 });
 
-test('Red Tag date plan: refresh days, cheap days, then a rotating grid, no repeat the same day', () => {
-  const state = { cheapDays: { YUL: ['2027-08-19', '2027-07-03'] }, searched: { 'YUL|2027-07-20': '2026-12-18' } };
-  const d = rt.pickSearchDates({ cfg, gateway: 'YUL', n: 9, runCount: 3, state, day: '2026-12-18', refreshDates: ['2027-07-20', '2027-07-08'] });
+test('Red Tag date plan: cheap days, then a rotating grid, no repeat the same day', () => {
+  const state = { cheapDays: { YUL: ['2027-08-19', '2027-07-20', '2027-07-03'] }, searched: { 'YUL|2027-07-20': '2026-12-18' } };
+  const d = rt.pickSearchDates({ cfg, gateway: 'YUL', n: 9, runCount: 3, state, day: '2026-12-18' });
   assert.equal(d.length, 9);
-  assert.ok(d.includes('2027-07-08') && d.includes('2027-08-19') && d.includes('2027-07-03'));
+  assert.ok(d.includes('2027-08-19'));
   assert.ok(!d.includes('2027-07-20'), 'already searched today');
+  // small n: a grid day searched earlier today is replaced by the next day of the rotation
+  const two = rt.pickSearchDates({ cfg, gateway: 'YUL', n: 2, runCount: 0, state: { searched: { 'YUL|2027-06-24': '2026-12-18', 'YUL|2027-07-01': '2026-12-18' } }, day: '2026-12-18' });
+  assert.equal(two.length, 2);
+  assert.ok(!two.includes('2027-06-24') && !two.includes('2027-07-01'));
   assert.ok(d.every(x => x >= cfg.window.bufferStart && x <= cfg.window.bufferEnd));
 });
 

@@ -2,21 +2,21 @@
 // Spot-checks booking links of a generated deals file against the live Air Canada Vacations API.
 // For each checked deal, the bookUrl is translated exactly as the ACV site translates it (same
 // mapping as its packages SPA) and the single-hotel search is called: the hotel, the dates, the
-// occupancy and the price must match. Red Tag links are opened (search page) and their first
-// results page is read: same hotel, day, 2 adults + 10 and 7, same price. Sunwing links are only checked structurally (its booking
+// occupancy and the price must match. Red Tag links are opened (search page) and the price is
+// verified like the site's "Continuer" button does (hotel page + verification call). Sunwing links are only checked structurally (its booking
 // engine is behind bot protection and is never requested).
 // Usage: node collector/tools/verify-links.mjs [deals.json] [--n 3]
 import { readFileSync } from 'node:fs';
 import { config as cfg } from '../config.mjs';
 import { HttpClient } from '../lib/http.mjs';
 import { bookUrlToSearchParams } from '../sources/aircanada.mjs';
-import { parseSearchPage } from '../sources/redtag.mjs';
+import { parseSearchPage, parseHotelPage, parseVerify } from '../sources/redtag.mjs';
 
 const args = process.argv.slice(2);
 const file = args.find(a => !a.startsWith('--')) ?? 'site/data/deals.json';
 const n = Number(args[args.indexOf('--n') + 1]) || 3;
 const out = JSON.parse(readFileSync(file, 'utf8'));
-const http = new HttpClient({ ...cfg.http, maxRequests: 8 * n + 8, log: m => console.error('   ', m) });
+const http = new HttpClient({ ...cfg.http, maxRequests: 10 * n + 8, log: m => console.error('   ', m) });
 http.setHostInterval('vacations-api.aircanada.com', 2000);
 
 let token;
@@ -43,21 +43,45 @@ for (const d of picks) {
   console.log(`${ok ? 'OK  ' : 'DIFF'} ${d.party} ${d.gateway} ${d.departDate} ${d.hotel.name}: published ${expected} $, live cheapest room ${totals[0] ?? 'none'} $ [${pax ?? '-'}] check-in ${pkgs[0]?.information?.checkIn ?? '-'}`);
 }
 http.setHostInterval('secure-res.redtag.ca', 2000);
+// Red Tag: open the deal's own link (search page = session), then do what its "Continuer" button
+// does: hotel page + verification call. The published price must equal the verified price
+// (stops there: no payment page, no booking, no personal data).
 for (const d of out.deals.filter(x => x.source === 'redtag' && x.party === 'family4').slice(0, n)) {
   const jar = new Map();
-  const page = await http.request(d.bookUrl, { accept: 'text/html' });
-  for (const c of page.headers.getSetCookie?.() || []) { const [kv] = c.split(';'); const i = kv.indexOf('='); jar.set(kv.slice(0, i), kv.slice(i + 1)); }
-  const sp = parseSearchPage(page.body);
-  const filter = { hotel: { text: '', value: '' }, allInclusive: true, duration: null, deptDate: sp?.deptDate, pkgOpt: [], tourOpt: [], priceSeq: -1, rating: '4' };
-  const r = sp?.sid ? await http.request('https://secure-res.redtag.ca/vacations/search/ajaxRefineSearchresults', { method: 'POST', redirect: 'manual', body: JSON.stringify({ sid: sp.sid, filter, token: null }), headers: { 'Content-Type': 'application/json', Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; '), Referer: d.bookUrl } }) : null;
-  const rows = r ? JSON.parse(r.body)?.packageResults?.rows || [] : [];
+  const keep = r => { for (const c of r.headers.getSetCookie?.() || []) { const [kv] = c.split(';'); const i = kv.indexOf('='); jar.set(kv.slice(0, i), kv.slice(i + 1)); } };
+  const cookie = () => [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
   const hid = new URL(d.bookUrl).searchParams.get('hotel_no');
-  const row = rows.find(x => String(x.package.hotel.hotelId) === hid);
-  const pax = row ? Object.entries(row.rateInfo.pricingInfo.passengers).map(([k, v]) => `${k}x${v.quantity}`).join(' ') : '-';
-  const total = row ? Number(row.rateInfo.pricingInfo.total) : null;
-  const ok = row && row.package.depDate === d.departDate && Math.abs(total - d.priceTotal) <= Math.max(50, d.priceTotal * 0.03) && rows.length === 1;
+  const page = await http.request(d.bookUrl, { accept: 'text/html' });
+  keep(page);
+  const sp = parseSearchPage(page.body);
+  let v = { ok: false, reason: 'no session' }, opt = null;
+  if (sp?.sid) {
+    const hurl = `https://secure-res.redtag.ca/vacations/search/hotel?sid=${sp.sid}&hotel_id=${hid}`;
+    const hp = await http.request(hurl, { accept: 'text/html', headers: { Cookie: cookie(), Referer: d.bookUrl } });
+    keep(hp);
+    const hpage = parseHotelPage(hp.body);
+    // like the collector: cheapest options first (an operator that answered "sold out" is skipped),
+    // keep the lowest verified total; stop when the next option's search price is already higher
+    const soldOut = new Set();
+    v = { ok: false, reason: 'no option that day' };
+    let tries = 0;
+    for (const o of hpage?.options.filter(x => x.depDate === d.departDate) ?? []) {
+      if (tries >= 3 || (v.ok && o.total >= v.total)) break;
+      if (soldOut.has(o.op)) continue;
+      opt ??= o;
+      tries++;
+      const r = await http.request(new URL(`${hpage.verifyLink}&rid=${o.seq}&token=null`, hurl).href, { accept: 'application/json', headers: { Cookie: cookie(), Referer: hurl } });
+      let j = null;
+      try { j = JSON.parse(r.body); } catch { /* not JSON */ }
+      const w = parseVerify(j, { date: d.departDate, hotelId: hid, cfg });
+      if (w.ok && (!v.ok || w.total < v.total)) v = w;
+      else if (!v.ok) v = w;
+      if (!w.ok && w.unavailable) soldOut.add(o.op);
+    }
+  }
+  const ok = v.ok && Math.abs(v.total - d.priceTotal) <= Math.max(50, d.priceTotal * 0.03);
   if (!ok) bad++;
-  console.log(`${ok ? 'OK  ' : 'DIFF'} redtag ${d.party} ${d.gateway} ${d.departDate} ${d.hotel.name}: published ${d.priceTotal} $, link shows ${rows.length} result(s), ${total ?? 'none'} $ [${pax}] ${row?.package.depDate ?? ''} ${d.operator}`);
+  console.log(`${ok ? 'OK  ' : 'DIFF'} redtag ${d.party} ${d.gateway} ${d.departDate} ${d.hotel.name}: published ${d.priceTotal} $ (verified ${d.history.lastSeen}), search now ${opt?.total ?? '-'} $, verified now ${v.ok ? `${v.total} $ ${v.operator}` : `none (${v.code ?? v.reason})`}`);
 }
 for (const d of out.deals.filter(x => x.source === 'sunwing').slice(0, 2)) {
   const u = new URL(d.bookUrl);

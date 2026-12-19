@@ -11,7 +11,7 @@ import { config as cfg } from './config.mjs';
 import { HttpClient } from './lib/http.mjs';
 import { todayLocal, addDays } from './lib/dates.mjs';
 import { readJson, writeJsonAtomic } from './lib/store.mjs';
-import { ingest, pruneAll, buildDeals, buildByDay, buildOutput } from './lib/pipeline.mjs';
+import { ingest, pruneAll, buildDeals, buildByDay, buildOutput, migrateStores, forgetDeals } from './lib/pipeline.mjs';
 import { parseKey, summarize } from './lib/history.mjs';
 import { validateOutput } from './lib/validate.mjs';
 import { sources as allSources, byId as adapters } from './sources/index.mjs';
@@ -56,6 +56,7 @@ async function main() {
   const state = readJson(files.state, { runCount: 0, sources: {}, market: {}, lastStatus: {} });
   history.deals ??= {}; history.alerts ??= [];
   state.sources ??= {}; state.market ??= {}; state.lastStatus ??= {};
+  for (const m of migrateStores({ history, market: state.market, sourceState: state.sources })) log(`migration ${m}`);
   const trackingSince = history.trackingSince ?? day;
   const maxRequests = Number.isFinite(args.maxRequests) && args.maxRequests > 0 ? args.maxRequests : cfg.http.maxRequests;
   log(`collector start: day ${day}, tracking since ${trackingSince}, run #${state.runCount + 1}, budget ${maxRequests} requests`);
@@ -87,12 +88,15 @@ async function main() {
     log(`source ${src.id}: up to ${share} requests`);
     let res, error = null;
     try {
-      res = await src.collect({ http: sub, cfg, state: (state.sources[src.id] ??= {}), log: m => log(' ', m), day, runCount: state.runCount, hints: { publishedFamily }, catalog });
+      res = await src.collect({ http: sub, cfg, state: (state.sources[src.id] ??= {}), log: m => log(' ', m), day, runCount: state.runCount, hints: { publishedFamily }, catalog, deadline });
     } catch (e) {
       error = `${e.name === 'ChallengeError' ? 'bloqué (protection anti-robot)' : 'erreur'}: ${e.message}`.slice(0, 300);
-      res = { offers: e.partialOffers || [], stats: e.stats || {} };
+      res = { offers: e.partialOffers || [], gone: e.gone || [], stats: e.stats || {} };
       log(`  source ${src.id} FAILED: ${e.message}`);
     }
+    // deals the source found no longer bookable (Red Tag verification) leave the list now
+    const forgotten = forgetDeals({ history, market: state.market, keys: res.gone || [] });
+    if (forgotten) log(`  ${forgotten} deal(s) no longer bookable removed`);
     const r = ingest({ offers: res.offers, history, catalog, market: state.market, day, cfg });
     for (const u of r.unknown) log(`  unknown country excluded: ${u}`);
     const parties = {};

@@ -389,7 +389,9 @@ function renderCard(g, i) {
           d.operator ? [' · ', el('span', { class: 'nowrap' }, d.operator)] : null)),
       el('div', { class: 'price-row' },
         el('span', { class: 'total' }, fmtPrice(d.priceTotal)),
-        el('span', { class: 'pp' }, `${fmtPrice(d.pricePerPerson)} / pers. · ${people} pers. · taxes incl.`),
+        el('span', { class: 'pp' }, `${fmtPrice(d.pricePerPerson)} / pers. · ${people} pers. · taxes incl.`,
+          // Red Tag prices are re-checked with the operator before being listed: say when
+          d.source === 'redtag' && d.history.lastSeen ? ` · prix vérifié le ${fmtDay(d.history.lastSeen)}` : null),
         budget,
         sparkline(d)),
       el('div', { class: 'actions' }, book || el('span', { class: 'muted small' }, 'Lien de réservation indisponible'), hotel),

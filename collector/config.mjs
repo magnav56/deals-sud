@@ -63,7 +63,7 @@ export const config = {
   // ---- Politeness and budget ------------------------------------------------------------
   http: {
     maxRequests: 400, // whole run, all sources (override with --max-requests)
-    maxRunMinutes: 25, // wall clock for the whole run; a source stops cleanly when its time is up
+    maxRunMinutes: 28, // wall clock for the whole run; a source stops cleanly when its time is up
     minIntervalMs: 1600, // between two requests to the same host
     timeoutMs: 45000,
     retries: 2, // on network error / 5xx / 429 (never on a bot challenge)
@@ -73,15 +73,26 @@ export const config = {
   // Sources run one after the other in this order; each gets at most maxRequests of what is left.
   sources: {
     sunwing: { enabled: true, maxRequests: 25, maxMinutes: 3 },
+    // Red Tag: only prices re-checked by its verification step (the site's "Continuer" button) are
+    // published. A verification costs 2 requests (hotel page + verify) and 10-20 s.
     redtag: {
       enabled: true,
       maxRequests: 100,
-      maxMinutes: 8,
+      maxMinutes: 10,
       intervalMs: 2000,
+      searchesPerGateway: 2, // new family searches per gateway and run (feed prices = candidates)
       pagesPerSearch: 3, // 10 rows per page, no server sort
       maxPagesPerSearch: 4, // a 4th page only if the 3rd still had family totals <= maxShown
-      calendarShare: 0.2, // share of the budget kept for per-hotel price calendars
-      calendarHotels: 8, // best family hotels whose month calendars are read (rotating)
+      discoveryShare: 0.45, // share of the time/requests for the searches; the rest verifies the queue
+      verifyPerSearch: 3, // best candidates verified in the search's own session
+      verifyPerSession: 4, // queued deals of the same gateway and day verified in one session
+      verifyIntervalMs: 10000, // at least 10 s between two verifications, as the site's own page enforces
+      maxOptionsPerHotel: 2, // a 2nd room/operator option is verified when the 1st came back dearer
+      reverifyDays: 1, // a published deal verified this many days ago goes first in the queue
+      feedSlack: 200, // candidates up to maxShown + this (feed prices can also go down)
+      ratioDays: 7, // verified/feed ratio of a hotel+operator corrects its other candidates this long
+      candidateDays: 7, // a candidate not seen in a search for this long is forgotten
+      maxCandidates: 400,
     },
     aircanada: {
       enabled: true,

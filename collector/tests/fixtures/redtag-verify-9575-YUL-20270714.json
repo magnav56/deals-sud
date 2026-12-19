@@ -1,0 +1,63 @@
+{
+ "session": {
+  "id": "18d1580002ad96cf28ec79bf5f4ad03b"
+ },
+ "cartResult": {
+  "id": "18d1580002ad96cf28ec79bf5f4ad03b",
+  "products": {
+   "package": {
+    "depDate": "2027-07-14",
+    "retArriveDate": "2027-07-21",
+    "duration": "7",
+    "touroptCode": "SQV",
+    "hotel": {
+     "hotelId": "9575",
+     "hotelName": "Mahekal Beach Resort",
+     "hotelLocId": "24"
+    }
+   },
+   "rateInfo": {
+    "pricingInfo": {
+     "passengers": {
+      "ADT": {
+       "quantity": 2,
+       "base": "2661.13",
+       "tax": "357.35",
+       "total": "3018.48"
+      },
+      "C10": {
+       "quantity": 1,
+       "base": "523.68",
+       "tax": "357.35",
+       "total": "881.03"
+      },
+      "C07": {
+       "quantity": 1,
+       "base": "523.68",
+       "tax": "357.35",
+       "total": "881.03"
+      }
+     },
+     "total": "7799.02"
+    },
+    "attr": {
+     "numOfPax": 4,
+     "numOfRoom": "1",
+     "mealtypeCode": "FCTC",
+     "occupancy": "D",
+     "roomDescription": "CHAMBRE VUE JARDIN 2 LITS QUEEN - TOUT INCLUS"
+    },
+    "priceAlert": {
+     "wasPrice": 1678,
+     "nowPrice": 3018,
+     "status": "up"
+    }
+   }
+  }
+ },
+ "extras": {
+  "tourOperator": {
+   "SQV": "Sunquest Vacations"
+  }
+ }
+}

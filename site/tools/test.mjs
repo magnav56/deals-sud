@@ -61,6 +61,10 @@ test('normalisation des données d’exemple', () => {
     if (d.party === 'family4') assert.ok(d.priceTotal <= data.family.maxShown);
   }
   assert.ok(data.byDay.family4.some((e) => e.dealId === null && e.minPrice > 5500 && e.hotelName && e.bookUrl), 'byDay famille contient des jours > 5 500 $ sans dealId');
+  // date du dernier relevé (pour Red Tag : date de la vérification du prix)
+  const one = L.normalizeData({ deals: [{ ...raw.deals[0], history: { ...raw.deals[0].history, lastSeen: '2026-12-19' } }] }).deals[0];
+  assert.equal(one.history.lastSeen, '2026-12-19');
+  assert.equal(L.normalizeData({ deals: [{ ...raw.deals[0], history: { ...raw.deals[0].history, lastSeen: 'n/a' } }] }).deals[0].history.lastSeen, null);
 });
 
 for (const party of L.PARTIES) {

@@ -90,6 +90,56 @@ export function ingest({ offers, history, catalog, market, day, cfg }) {
   return { kept, rejected, observed, unknown: [...unknown] };
 }
 
+/**
+ * Forgets deals a source reported as no longer bookable: their history (so they leave the list),
+ * their alerts and the per-day minimums that point to them.
+ */
+export function forgetDeals({ history, market, keys }) {
+  const gone = new Set(keys);
+  if (!gone.size) return 0;
+  let n = 0;
+  for (const k of gone) if (history.deals[k]) { delete history.deals[k]; n++; }
+  history.alerts = (history.alerts ?? []).filter(a => !gone.has(a.dealId));
+  for (const party of Object.keys(market)) for (const [mk, v] of Object.entries(market[party])) if (gone.has(v.k)) delete market[party][mk];
+  return n;
+}
+
+/**
+ * One-time data migrations, applied in order and recorded in history.migrations so a later run
+ * never applies one twice.
+ *   redtag-verified-only: Red Tag prices stored before 2026-12-19 were search-feed prices, some far
+ *   below the price Red Tag confirms when booking. Drop every Red Tag history entry (family and
+ *   2 adults), alert and per-day minimum; from then on only verified Red Tag prices are stored.
+ */
+export const MIGRATIONS = [
+  {
+    id: 'redtag-verified-only',
+    apply({ history, market, sourceState }) {
+      const keys = Object.keys(history.deals).filter(k => parseKey(k)?.source === 'redtag');
+      for (const k of keys) delete history.deals[k];
+      const alerts = (history.alerts ?? []).length;
+      history.alerts = (history.alerts ?? []).filter(a => parseKey(a.dealId ?? '')?.source !== 'redtag');
+      let buckets = 0;
+      for (const party of Object.keys(market)) for (const [mk, v] of Object.entries(market[party])) {
+        if (mk.split('|')[2] === 'redtag' || parseKey(v.k ?? '')?.source === 'redtag') { delete market[party][mk]; buckets++; }
+      }
+      if (sourceState.redtag) delete sourceState.redtag.calendars;
+      return `${keys.length} Red Tag price series, ${alerts - history.alerts.length} alerts and ${buckets} per-day minimums removed`;
+    },
+  },
+];
+
+export function migrateStores({ history, market, sourceState }) {
+  history.migrations ??= [];
+  const done = [];
+  for (const m of MIGRATIONS) {
+    if (history.migrations.includes(m.id)) continue;
+    done.push(`${m.id}: ${m.apply({ history, market, sourceState })}`);
+    history.migrations.push(m.id);
+  }
+  return done;
+}
+
 /** Removes stale data from every store. */
 export function pruneAll({ history, catalog, market, day, cfg }) {
   history.deals = pruneHistory(history.deals, { day, cfg });

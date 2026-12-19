@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "collector/**"
       - ".github/workflows/collecte.yml"
 
 permissions:
@@ -32,14 +33,27 @@ jobs:
         with:
           node-version: 24
 
-      # Sur un simple push (changement du site), on republie sans recollecter.
+      # Sur un push qui ne touche que le site, on republie sans recollecter.
+      # Sur un push qui touche le collecteur, on recollecte tout de suite.
+      - name: Décider s'il faut collecter
+        id: plan
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          FICHIERS: ${{ toJSON(github.event.commits.*.modified) }} ${{ toJSON(github.event.commits.*.added) }}
+        run: |
+          if [ "$EVENEMENT" != "push" ] || printf '%s' "$FICHIERS" | grep -q '"collector/'; then
+            echo "collecter=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "collecter=non" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Collecter les prix
-        if: github.event_name != 'push'
+        if: steps.plan.outputs.collecter == 'oui'
         continue-on-error: true
         run: node collector/run.mjs
 
       - name: Enregistrer les données
-        if: github.event_name != 'push'
+        if: steps.plan.outputs.collecter == 'oui'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
