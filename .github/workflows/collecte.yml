@@ -28,24 +28,28 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
           node-version: 24
 
       # Sur un push qui ne touche que le site, on republie sans recollecter.
-      # Sur un push qui touche le collecteur, on recollecte tout de suite.
+      # Sur un push qui touche le collecteur ou ce fichier, on recollecte tout de suite.
       - name: Décider s'il faut collecter
         id: plan
         env:
           EVENEMENT: ${{ github.event_name }}
-          FICHIERS: ${{ toJSON(github.event.commits.*.modified) }} ${{ toJSON(github.event.commits.*.added) }}
+          AVANT: ${{ github.event.before }}
         run: |
-          if [ "$EVENEMENT" != "push" ] || printf '%s' "$FICHIERS" | grep -q '"collector/'; then
-            echo "collecter=oui" >> "$GITHUB_OUTPUT"
-          else
-            echo "collecter=non" >> "$GITHUB_OUTPUT"
+          collecter=oui
+          if [ "$EVENEMENT" = "push" ]; then
+            fichiers=$(git diff --name-only "$AVANT" "$GITHUB_SHA" 2>/dev/null || true)
+            echo "$fichiers"
+            if ! printf '%s\n' "$fichiers" | grep -qE '^(collector/|\.github/workflows/)'; then collecter=non; fi
           fi
+          echo "collecter=$collecter" >> "$GITHUB_OUTPUT"
 
       - name: Collecter les prix
         if: steps.plan.outputs.collecter == 'oui'
