@@ -2,7 +2,7 @@
 
 Petit site personnel qui liste les meilleurs forfaits tout inclus dans le sud pour l'été 2027,
 au départ de Montréal (YUL) et de Québec (YQB), pour la famille (2 adultes + enfants de 10 et 7 ans,
-budget 5500 $, affichage jusqu’à 6000 $) et pour 2 adultes.
+budget 5500 $, affichage jusqu’à 5600 $) et pour 2 adultes.
 
 ## Folders
 
@@ -100,8 +100,8 @@ The same hotel is recognised across sources (shared Softvoyage hotel id, else th
 shows one name and destination; when two sources have the same hotel, gateway, day and party only
 the cheaper row is listed (both stay in the history). A hotel without a score at one source borrows
 the other source's score.
-Family deals are those with a total ≤ 6000 $; adults2 deals are the best 300 by score. `byDay` gives the
-cheapest qualifying price per departure day and gateway, even above 6000 $ for the family.
+Family deals are those with a total ≤ 5600 $; adults2 deals are the best 300 by score. `byDay` gives the
+cheapest qualifying price per departure day and gateway, even above 5600 $ for the family.
 
 Score (0-100, `collector/lib/scoring.mjs`): 60 % price (vs. the median of comparable offers: same
 party, star level and month; for the family also how far under the budget), 25 % reputation

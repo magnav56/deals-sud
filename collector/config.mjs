@@ -13,7 +13,7 @@ export const config = {
     bufferStart: '2027-06-24', // buffer week before (inCoreWindow = false)
     bufferEnd: '2027-08-21', // buffer week after (inCoreWindow = false)
   },
-  family: { adults: 2, childAges: [10, 7], budget: 5500, maxShown: 6000 },
+  family: { adults: 2, childAges: [10, 7], budget: 5500, maxShown: 5600 },
   parties: {
     family4: { adults: 2, childAges: [10, 7], size: 4 },
     adults2: { adults: 2, childAges: [], size: 2 },
