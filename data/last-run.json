@@ -1,18 +1,15 @@
 {
- "day": "2026-12-19",
- "finishedAt": "2026-12-20T00:06:20.997Z",
- "seconds": 658,
- "requests": 186,
+ "day": "2026-12-20",
+ "finishedAt": "2026-12-20T13:57:38.172Z",
+ "seconds": 29,
+ "requests": 18,
  "requestsByHost": {
-  "www.sunwing.ca": 18,
-  "secure-res.redtag.ca": 55,
-  "vacations.aircanada.com": 2,
-  "vacations-api.aircanada.com": 111
+  "www.sunwing.ca": 18
  },
  "sources": {
   "sunwing": {
    "requests": 18,
-   "seconds": 30,
+   "seconds": 29,
    "raw": 3,
    "kept": 3,
    "tracked": 3,
@@ -22,68 +19,19 @@
     "adults2/YQB": 1
    },
    "pages": 18,
-   "rawOffers": 9842,
+   "rawOffers": 9838,
    "failedPages": 0
-  },
-  "redtag": {
-   "requests": 55,
-   "seconds": 319,
-   "raw": 15,
-   "kept": 15,
-   "tracked": 15,
-   "rejected": {},
-   "keptBy": {
-    "family4/YQB": 5,
-    "family4/YUL": 10
-   },
-   "searches": 4,
-   "pages": 13,
-   "sessions": 7,
-   "hotelPages": 16,
-   "verifyCalls": 19,
-   "verified": 15,
-   "unavailable": 1,
-   "verifyFailed": 0,
-   "priceUp": 8,
-   "priceDown": 3,
-   "candidates": 143
-  },
-  "aircanada": {
-   "requests": 113,
-   "seconds": 309,
-   "raw": 12432,
-   "kept": 11066,
-   "tracked": 1820,
-   "rejected": {
-    "meal": 520,
-    "reputation": 678,
-    "window": 168
-   },
-   "keptBy": {
-    "family4/YUL": 1017,
-    "adults2/YUL": 4955,
-    "family4/YQB": 874,
-    "adults2/YQB": 4220
-   },
-   "promoCalls": 0,
-   "searchCalls": 111,
-   "searches": 84,
-   "pagesBeyondFirst": 27,
-   "refresh": 0,
-   "grid": 72,
-   "followUps": 0,
-   "extraGrid": 12
   }
  },
  "out": "deals.json",
- "outBytes": 862268,
+ "outBytes": 623876,
  "deals": {
-  "family4": 224,
+  "family4": 49,
   "family4UnderBudget": 25,
   "adults2": 300,
   "byGateway": {
-   "family4/YUL": 203,
-   "family4/YQB": 21,
+   "family4/YUL": 48,
+   "family4/YQB": 1,
    "adults2/YUL": 165,
    "adults2/YQB": 135
   }
@@ -92,6 +40,6 @@
   "family4": 118,
   "adults2": 118
  },
- "alertsToday": 22,
+ "alertsToday": 0,
  "historyKeys": 3111
 }
