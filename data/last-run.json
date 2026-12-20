@@ -1,10 +1,13 @@
 {
  "day": "2026-12-20",
- "finishedAt": "2026-12-20T13:57:38.172Z",
- "seconds": 29,
- "requests": 18,
+ "finishedAt": "2026-12-20T14:20:40.808Z",
+ "seconds": 1332,
+ "requests": 380,
  "requestsByHost": {
-  "www.sunwing.ca": 18
+  "www.sunwing.ca": 18,
+  "secure-res.redtag.ca": 82,
+  "vacations.aircanada.com": 6,
+  "vacations-api.aircanada.com": 274
  },
  "sources": {
   "sunwing": {
@@ -21,25 +24,76 @@
    "pages": 18,
    "rawOffers": 9838,
    "failedPages": 0
+  },
+  "redtag": {
+   "requests": 82,
+   "seconds": 519,
+   "raw": 26,
+   "kept": 26,
+   "tracked": 26,
+   "rejected": {},
+   "keptBy": {
+    "family4/YUL": 21,
+    "family4/YQB": 5
+   },
+   "searches": 4,
+   "pages": 13,
+   "sessions": 15,
+   "hotelPages": 26,
+   "verifyCalls": 28,
+   "verified": 26,
+   "unavailable": 0,
+   "verifyFailed": 0,
+   "priceUp": 5,
+   "priceDown": 8,
+   "candidates": 177
+  },
+  "aircanada": {
+   "requests": 280,
+   "seconds": 784,
+   "raw": 31500,
+   "kept": 27635,
+   "tracked": 2839,
+   "rejected": {
+    "adults-only": 612,
+    "reputation": 2008,
+    "stars": 159,
+    "meal": 586,
+    "window": 500
+   },
+   "keptBy": {
+    "adults2/YQB": 9154,
+    "adults2/YUL": 13852,
+    "family4/YUL": 2798,
+    "family4/YQB": 1831
+   },
+   "promoCalls": 42,
+   "searchCalls": 232,
+   "searches": 175,
+   "pagesBeyondFirst": 57,
+   "refresh": 24,
+   "grid": 72,
+   "followUps": 79,
+   "extraGrid": 0
   }
  },
  "out": "deals.json",
- "outBytes": 623876,
+ "outBytes": 666006,
  "deals": {
-  "family4": 49,
-  "family4UnderBudget": 25,
+  "family4": 63,
+  "family4UnderBudget": 38,
   "adults2": 300,
   "byGateway": {
-   "family4/YUL": 48,
-   "family4/YQB": 1,
-   "adults2/YUL": 165,
-   "adults2/YQB": 135
+   "family4/YUL": 60,
+   "family4/YQB": 3,
+   "adults2/YUL": 171,
+   "adults2/YQB": 129
   }
  },
  "byDayDays": {
   "family4": 118,
   "adults2": 118
  },
- "alertsToday": 0,
- "historyKeys": 3111
+ "alertsToday": 83,
+ "historyKeys": 3221
 }
