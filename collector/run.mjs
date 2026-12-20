@@ -15,6 +15,7 @@ import { ingest, pruneAll, buildDeals, buildByDay, buildOutput, migrateStores, f
 import { parseKey, summarize } from './lib/history.mjs';
 import { validateOutput } from './lib/validate.mjs';
 import { sources as allSources, byId as adapters } from './sources/index.mjs';
+import { signals as allSignals } from './signals/index.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_OUTPUT_BYTES = 1.5 * 1024 * 1024;
@@ -73,9 +74,13 @@ async function main() {
     if (s.current > cfg.family.maxShown) continue;
     publishedFamily.push({ ...p, price: s.current, lastSeen: e.l, group: catalog[`${p.source}:${p.hotelId}`]?.ext?.ap ?? null });
   }
+  // Last day each family deal key was priced (any source): the cross-checks skip what is fresh.
+  const familySeen = {};
+  for (const [k, e] of Object.entries(history.deals)) if (k.startsWith('family4_')) familySeen[k] = e.l ?? e.f;
 
   const selected = allSources.filter(s => cfg.sources[s.id]?.enabled !== false && (!args.only || args.only.includes(s.id)));
-  if (args.only && !selected.length) throw new Error(`no source matches --only ${args.only.join(',')}`);
+  const selectedSignals = allSignals.filter(s => cfg.signals?.[s.id]?.enabled !== false && (!args.only || args.only.includes(s.id)));
+  if (args.only && !selected.length && !selectedSignals.length) throw new Error(`no source matches --only ${args.only.join(',')}`);
   const status = {};
   const runStats = {};
   let okCount = 0;
@@ -88,7 +93,7 @@ async function main() {
     log(`source ${src.id}: up to ${share} requests`);
     let res, error = null;
     try {
-      res = await src.collect({ http: sub, cfg, state: (state.sources[src.id] ??= {}), log: m => log(' ', m), day, runCount: state.runCount, hints: { publishedFamily }, catalog, deadline });
+      res = await src.collect({ http: sub, cfg, state: (state.sources[src.id] ??= {}), log: m => log(' ', m), day, runCount: state.runCount, hints: { publishedFamily, familySeen }, catalog, deadline });
     } catch (e) {
       error = `${e.name === 'ChallengeError' ? 'bloqué (protection anti-robot)' : 'erreur'}: ${e.message}`.slice(0, 300);
       res = { offers: e.partialOffers || [], gone: e.gone || [], stats: e.stats || {} };
@@ -107,8 +112,28 @@ async function main() {
     if (!error) okCount++;
   }
 
+  // Deal-curation sites (general alerts only, never prices). A failure only means no new post.
+  state.signals ??= {};
+  const sitePosts = [];
+  for (const sig of selectedSignals) {
+    const runDeadline = t0 + (cfg.http.maxRunMinutes ?? 25) * 60_000 - 60_000;
+    const sub = http.limited(Math.min(cfg.signals[sig.id].maxRequests ?? 2, http.remaining), runDeadline);
+    const u0 = http.used;
+    try {
+      const r = await sig.collect({ http: sub, cfg, state: (state.signals[sig.id] ??= {}), log: m => log(' ', m), day });
+      sitePosts.push(...r.posts);
+      runStats[sig.id] = { requests: http.used - u0, ...r.stats, kept: r.posts.length };
+      log(`signal ${sig.id}: ${r.stats.entries} posts read, ${r.stats.matched} for the trip, ${r.posts.length} kept`);
+    } catch (e) {
+      runStats[sig.id] = { requests: http.used - u0, error: String(e.message).slice(0, 200) };
+      log(`signal ${sig.id} FAILED: ${e.message}`);
+    }
+  }
+  // without --only, a signal not run this time still contributes its stored posts
+  for (const sig of allSignals) if (!selectedSignals.includes(sig) && state.signals[sig.id]?.posts) sitePosts.push(...Object.values(state.signals[sig.id].posts));
+
   pruneAll({ history, catalog, market: state.market, day, cfg });
-  const { family, adults2 } = buildDeals({ history, catalog, day, trackingSince, cfg, adapters });
+  const { family, adults2 } = buildDeals({ history, catalog, day, trackingSince, cfg, adapters, sitePosts });
   const publishedIds = new Set([...family, ...adults2].map(d => d.id));
   const byDay = buildByDay({ market: state.market, catalog, publishedIds, day, cfg, adapters });
   for (const s of allSources) if (!status[s.id] && state.lastStatus[s.id]) status[s.id] = state.lastStatus[s.id];
@@ -150,6 +175,9 @@ async function main() {
     },
     byDayDays: { family4: output.byDay.family4.length, adults2: output.byDay.adults2.length },
     alertsToday: output.alerts.filter(a => a.date === day).length,
+    alertsTodayByType: output.alerts.filter(a => a.date === day).reduce((m, a) => ({ ...m, [a.type]: (m[a.type] ?? 0) + 1 }), {}),
+    onlineEvidence: [...family, ...adultsList].reduce((m, d) => { for (const e of d.online ?? []) m[`${d.party}/${e.kind}`] = (m[`${d.party}/${e.kind}`] ?? 0) + 1; return m; }, {}),
+    dealsWithOnlineEvidence: { family4: family.filter(d => d.online?.length).length, adults2: adultsList.filter(d => d.online?.length).length },
     historyKeys: Object.keys(history.deals).length,
   };
   writeJsonAtomic(files.lastRun, summary, { pretty: true });

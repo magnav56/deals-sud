@@ -156,6 +156,21 @@ function normSeries(s) {
   }
   return out.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 }
+/** Preuves « en ligne » d'un forfait (champ facultatif deal.online) : on garde ce qui est lisible. */
+const ONLINE_KINDS = new Set(['cross-source']);
+function normOnline(list, price) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const e of list) {
+    if (!e || typeof e !== 'object' || !ONLINE_KINDS.has(e.kind)) continue;
+    const source = str(e.source);
+    const ref = num(e.referencePrice);
+    const savings = num(e.savings) ?? (ref != null ? ref - price : null);
+    if (!source || savings == null || savings <= 0) continue;
+    out.push({ kind: e.kind, source, referencePrice: ref, savings, pct: num(e.pct), url: safeUrl(e.url), seenAt: dayStr(e.seenAt) });
+  }
+  return out.sort((a, b) => b.savings - a.savings);
+}
 function normDeal(d, i, win) {
   if (!d || typeof d !== 'object') return null;
   const party = d.party === 'family4' || d.party === 'adults2' ? d.party : null;
@@ -204,6 +219,7 @@ function normDeal(d, i, win) {
     },
     flags: Array.isArray(d.flags) ? d.flags.filter((f) => typeof f === 'string') : [],
     score: num(d.score),
+    online: normOnline(d.online, price),
   };
 }
 
@@ -236,7 +252,7 @@ export function normalizeData(raw) {
   }
   const alerts = (Array.isArray(r.alerts) ? r.alerts : [])
     .filter((a) => a && typeof a === 'object')
-    .map((a, i) => ({ i, type: str(a.type), dealId: str(a.dealId) || null, date: dayStr(a.date), message: str(a.message) || null }))
+    .map((a, i) => ({ i, type: str(a.type), dealId: str(a.dealId) || null, date: dayStr(a.date), message: str(a.message) || null, url: safeUrl(a.url), source: str(a.source) || null }))
     .filter((a) => a.dealId || a.message);
   return {
     sample: r.sample === true,
@@ -327,8 +343,45 @@ export function dealBadges(deal, data) {
   return out;
 }
 
+/** Nom court d'une source : « Red Tag (Vacances Transat) » -> « Red Tag ». */
+export function sourceShort(s) {
+  return str(s).replace(/\s*\(.*\)\s*$/, '') || str(s);
+}
+
+/**
+ * Lignes « en ligne » d'une carte (au plus 2) : { text, title, url }.
+ * cross-source : le même forfait (hôtel, jour, aéroport, groupe) coûte plus cher ailleurs.
+ */
+export function dealOnlineLines(deal, max = 2) {
+  return (deal.online || []).filter((e) => e.kind === 'cross-source').slice(0, max).map((e) => ({
+    kind: e.kind,
+    text: `${fmtPrice(e.savings)} de moins que sur ${sourceShort(e.source)}`,
+    title: `Même forfait (même hôtel, même jour, même aéroport) à ${fmtPrice(e.referencePrice)} sur ${e.source}${e.seenAt ? `, prix vu le ${fmtDay(e.seenAt)}` : ''}`.replace(/\.?$/, '.'),
+    url: e.url,
+  }));
+}
+
 // ---------- alertes ----------
-const ALERT_RANK = { 'lowest-ever': 0, 'new-under-budget': 1, 'price-drop': 2 };
+const ALERT_RANK = { 'lowest-ever': 0, 'new-under-budget': 1, 'price-drop': 2, 'online-cross-source': 3, 'online-deal-site': 4 };
+
+/** Alerte fondée sur de l'information en ligne (et non sur notre propre historique de prix). */
+export function isOnlineAlert(alert) {
+  return typeof alert?.type === 'string' && alert.type.startsWith('online-');
+}
+
+/**
+ * Alertes affichées avant « Voir plus » : les n plus récentes, mais toujours un mélange —
+ * au moins minOnline alertes en ligne (s'il y en a) et le reste pour le suivi local. L'ordre est conservé.
+ */
+export function visibleAlerts(items, n = 4, minOnline = 2) {
+  const online = items.filter((x) => isOnlineAlert(x.alert));
+  const local = items.filter((x) => !isOnlineAlert(x.alert));
+  let nOnline = Math.min(online.length, Math.max(minOnline, n - local.length));
+  const nLocal = Math.min(local.length, n - nOnline);
+  nOnline = Math.min(online.length, n - nLocal);
+  const keep = new Set([...online.slice(0, nOnline), ...local.slice(0, nLocal)]);
+  return items.filter((x) => keep.has(x));
+}
 
 export function alertsForParty(data, party, byId) {
   const out = [];
@@ -362,6 +415,11 @@ function alertTitle(alert, deal, data) {
   }
   if (alert.type === 'price-drop') return 'Baisse de prix';
   if (alert.type === 'new-under-budget') return 'Nouveau, dans le budget';
+  if (alert.type === 'online-cross-source') {
+    const src = alert.source || deal?.online?.[0]?.source;
+    return src ? `Moins cher que sur ${sourceShort(src)}` : 'Moins cher qu’ailleurs';
+  }
+  if (alert.type === 'online-deal-site') return `Aubaine signalée par ${alert.source || 'un site d’aubaines'}`;
   return 'Alerte';
 }
 

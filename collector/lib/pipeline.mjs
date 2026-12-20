@@ -9,6 +9,7 @@ import { dealKey, parseKey, recordObservation, summarize, computeFlags, alertsFo
 import { rejectReason, canonicalCountry } from './filters.mjs';
 import { scoreAll } from './scoring.mjs';
 import { canonicalHotels } from './hotels.mjs';
+import { attachCrossSource, onlineAlerts } from './online.mjs';
 
 const hotelRef = (source, hotelId) => `${source}:${hotelId}`;
 const round2 = n => Math.round(n * 100) / 100;
@@ -202,9 +203,10 @@ function makeDeal(key, entry, catalog, adapters, cfg, canon) {
 
 /**
  * Builds the published lists: family4 (total <= maxShown) and adults2 (best by score), plus the
- * alerts of the day. Candidates are deals seen in the last publish.maxAgeDays days.
+ * alerts of the day (local history + online evidence + deal-site posts). Candidates are deals seen
+ * in the last publish.maxAgeDays days. sitePosts = matched deal-site posts (collector/signals).
  */
-export function buildDeals({ history, catalog, day, trackingSince, cfg, adapters }) {
+export function buildDeals({ history, catalog, day, trackingSince, cfg, adapters, sitePosts = [] }) {
   const minSeen = addDays(day, -(cfg.publish.maxAgeDays - 1));
   const canon = canonicalHotels(catalog);
   const candidates = [];
@@ -215,17 +217,29 @@ export function buildDeals({ history, catalog, day, trackingSince, cfg, adapters
     d.flags = computeFlags(entry, { party: d.party, day, trackingSince, cfg });
     candidates.push(d);
   }
+  // online evidence first: the score takes it into account (a small nudge)
+  const sourceNames = Object.fromEntries(Object.values(adapters).map(a => [a.id, a.name]));
+  if (cfg.online) attachCrossSource(candidates, { day, cfg, sourceNames });
   scoreAll(candidates, cfg);
   const byScore = (a, b) => b.score - a.score || a.priceTotal - b.priceTotal || (a.id < b.id ? -1 : 1);
   const family = dedupe(candidates.filter(d => d.party === 'family4' && d.priceTotal <= cfg.family.maxShown)).sort(byScore);
   const adults2 = dedupe(candidates.filter(d => d.party === 'adults2')).sort(byScore).slice(0, cfg.publish.adults2Max);
   // today's alerts, most significant first: family before adults2, then under-budget, new low,
-  // price drop, then the bigger drop in dollars
-  const TYPE = { 'new-under-budget': 0, 'lowest-ever': 1, 'price-drop': 2 };
+  // price drop, cheaper than elsewhere (online), then the bigger drop in dollars; deal-site posts last
+  const TYPE = { 'new-under-budget': 0, 'lowest-ever': 1, 'price-drop': 2, 'online-cross-source': 3 };
   const ranked = [];
-  for (const d of [...family, ...adults2]) {
+  const listed = new Map([...family, ...adults2].map(d => [d.id, d]));
+  for (const d of listed.values()) {
     const drop = d.history.previousPrice != null ? d.history.previousPrice - d.priceTotal : 0;
     for (const a of alertsFor(d, history.deals[d.id], { day, trackingSince, cfg })) ranked.push({ a, r: [d.party === 'family4' ? 0 : 1, TYPE[a.type], -drop, d.priceTotal] });
+  }
+  if (cfg.online) {
+    history.onlineFacts ??= {};
+    for (const a of onlineAlerts({ deals: [...listed.values()], sitePosts, facts: history.onlineFacts, day, trackingSince, cfg })) {
+      const d = a.dealId ? listed.get(a.dealId) : null;
+      const gap = d?.online?.[0]?.savings ?? 0;
+      ranked.push({ a, r: d ? [d.party === 'family4' ? 0 : 1, TYPE[a.type], -gap, d.priceTotal] : [2, 0, 0, 0] });
+    }
   }
   ranked.sort((x, y) => { for (let i = 0; i < x.r.length; i++) if (x.r[i] !== y.r[i]) return x.r[i] - y.r[i]; return 0; });
   history.alerts = mergeAlerts(history.alerts, ranked.map(x => x.a), { day, cfg });

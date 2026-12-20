@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+    <generator uri="https://www.yuldeals.com/" version="0.7-alpha">YUL Deals</generator>   
+    <id>tag:yuldeals.com,2026-12-20:atom/</id>
+    <title>YUL Deals :: Cheap Flights &amp;amp; All Inclusive Vacations</title>
+    <updated>2026-12-20T00:45:42-07:00</updated>
+    <link rel="alternate" href="https://yuldeals.com/"/>
+    <link rel="self" href="https://ydeals.com/output/rss/yul.xml"/>
+        <entry>
+        <title>Montreal to Lisbon, Porto or Faro, Portugal - $499 to $588 CAD roundtrip including taxes</title>
+        <link rel="alternate" href="https://www.yuldeals.com/montreal-to-porto-portugal-588-roundtrip"/>
+        <author>
+            <name>chris_myden</name>
+            <uri>https://yuldeals.com</uri>
+        </author>
+        <id>tag:yuldeals.com,:montreal-to-porto-portugal-588-roundtrip</id>
+        <updated>2026-12-20T00:45:42-07:00</updated>
+        <app:edited xmlns:app="http://www.w3.org/2007/app">2026-12-16T08:15:58-07:00</app:edited>
+        <published>2026-12-09T06:10:47-07:00</published>
+        <category term="montreal"/>
+		<category term="yul"/>
+		<category term="europe"/>
+		<category term="western europe"/>
+		<category term="flight deals"/>
+		<category term="tap portugal"/>
+		<category term="lisbon"/>
+		<category term="portugal"/>
+		<category term="lis"/>
+		<category term="porto"/>
+		<category term="opo"/>
+		<category term="faro"/>
+		<category term="fao"/>
+		<category term="madeira"/>
+		<category term="funchal"/>
+		<category term="fnc"/>
+
+        <content type="html">&lt;img src=&quot;https://yuldeals.com/img/ul/1zhcdg55zx8tcb34.jpg&quot; alt=&quot;Porto, Portugal&quot; width=&quot;500&quot;&gt;&lt;br clear=&quot;all&quot;&gt;&#xD;&#xD;TAP Portugal has dropped the price of their flights from Montreal to Porto, Portugal down to $588 CAD roundtrip including taxes.&#xD;&#xD;This is 34% cheaper than the typical best prices between Montreal and Porto.&#xD;&#xD;The flights have 1 stop in Lisbon each way.&lt;br&gt;&lt;br&gt;&#xD;&#xD;You can also find flights from Montreal to...&#xD;&#xD;Lisbon, Portugal - $499 to $588 roundtrip (Nonstop)&#xD;&#xD;Madrid, Spain - $574 roundtrip&#xD;&#xD;Faro, Portugal - $584 roundtrip&#xD;&#xD;Funchal, Madeira I ... Availability for travel&lt;/h2&gt;&#xD;&#xD;September, October, November, December 2026&#xD;&#xD;January, February, March, April, May 2027&#xD;&#xD;(varies by destination)</content>
+    </entry>
+    <entry>
+        <title>Montreal to Recife, Brazil - $645 CAD roundtrip including taxes</title>
+        <link rel="alternate" href="https://www.yuldeals.com/montreal-to-recife-brazil-649-roundtrip"/>
+        <author>
+            <name>chris_myden</name>
+            <uri>https://yuldeals.com</uri>
+        </author>
+        <id>tag:yuldeals.com,:montreal-to-recife-brazil-649-roundtrip</id>
+        <updated>2026-12-20T00:45:42-07:00</updated>
+        <app:edited xmlns:app="http://www.w3.org/2007/app">2026-11-16T08:17:48-07:00</app:edited>
+        <published>2026-11-13T10:02:50-07:00</published>
+        <category term="montreal"/>
+		<category term="yul"/>
+		<category term="flight deals"/>
+		<category term="south america"/>
+		<category term="brazil"/>
+		<category term="avianca"/>
+		<category term="recife"/>
+		<category term="rec"/>
+
+        <content type="html">&lt;img src=&quot;https://yuldeals.com/img/ul/omvykhoa1en4syzw.jpg&quot; alt=&quot;Recife, Brazil&quot; width=&quot;500&quot;&gt;&lt;br clear=&quot;all&quot;&gt;&#xD;&#xD;Avianca has dropped the price of their flights from Montreal to Recife, Brazil down to $645 CAD roundtrip including taxes.&#xD;&#xD;This is 42% cheaper than the typical best prices between Montreal and Recife.&#xD;&#xD;The flights have 2 stops each way (Bogota and Rio de Janeiro or Brasilia).  The total duration is around 18-24 hours, which is 3-6 hours longer than the fastest flights to Recife (1 stop through Sao Paulo).&lt;br&gt;&lt;br&gt;&#xD;&#xD;Recife is nicknamed the 'Venice of Brazil' because the city is spr ... Availability for travel&lt;/h2&gt;&#xD;&#xD;March, April, May, June 2027</content>
+    </entry>
+    <!-- constructed entry, same format as the real ones: a sun destination with July-August 2027 travel -->
+    <entry>
+        <title>Montreal to Cancun, Mexico - $389 CAD roundtrip including taxes [Nonstop Flights]</title>
+        <link rel="alternate" href="https://www.yuldeals.com/montreal-to-cancun-mexico-389-roundtrip-test"/>
+        <author><name>chris_myden</name></author>
+        <id>tag:yuldeals.com,:montreal-to-cancun-mexico-389-roundtrip-test</id>
+        <updated>2026-12-20T06:10:47-07:00</updated>
+        <published>2026-12-20T06:10:47-07:00</published>
+        <category term="montreal"/>
+        <category term="mexico"/>
+        <category term="cancun"/>
+        <category term="flight deals"/>
+        <content type="html">&lt;p&gt;Air Transat has dropped the price of their flights from Montreal to Cancun down to $389 CAD roundtrip.&lt;/p&gt;&#xD;&#xD;Availability for travel June, July, August 2027 (varies by date)</content>
+    </entry>
+    <!-- constructed entry: Cuba only, must be ignored -->
+    <entry>
+        <title>Montreal to Varadero, Cuba - 7 night all-inclusive package - $899 CAD including taxes</title>
+        <link rel="alternate" href="https://www.yuldeals.com/montreal-to-varadero-cuba-test"/>
+        <id>tag:yuldeals.com,:montreal-to-varadero-cuba-test</id>
+        <published>2026-12-20T06:10:47-07:00</published>
+        <category term="cuba"/>
+        <content type="html">Availability for travel July 2027</content>
+    </entry>
+    <!-- constructed entry: sun package, travel outside the window -->
+    <entry>
+        <title>Montreal to Punta Cana - 7 night all-inclusive package - $999 CAD</title>
+        <link rel="alternate" href="https://www.yuldeals.com/montreal-to-punta-cana-test"/>
+        <id>tag:yuldeals.com,:montreal-to-punta-cana-test</id>
+        <published>2026-12-20T06:10:47-07:00</published>
+        <content type="html">Availability for travel January, February 2027</content>
+    </entry>
+    <!-- constructed entry: unsafe link scheme, must be dropped -->
+    <entry>
+        <title>Montreal to Montego Bay, Jamaica - $420 roundtrip</title>
+        <link rel="alternate" href="javascript:alert(1)"/>
+        <id>tag:yuldeals.com,:bad-link</id>
+        <published>2026-12-20T06:10:47-07:00</published>
+        <content type="html">Availability for travel July 2027</content>
+    </entry>
+</feed>

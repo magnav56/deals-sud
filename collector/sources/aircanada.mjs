@@ -10,12 +10,15 @@
 // Plan per run (all within the request budget handed in by run.mjs):
 //   a) rediscover promo ids from /fr/toutes-les-offres (cached promoCacheDays)
 //   b) promotions API on the stalest (gateway, destination, month) tasks
-//   c) live family search: refresh the published family deals, then a rotating 5-day grid on the
-//      best destinations per gateway, then follow-up days that the price strips show as cheaper.
+//   c) live family search: refresh the published family deals, cross-check the published family
+//      deals of other sources (Red Tag) for hotels this operator sells (same hotel and day: gives the
+//      cross-source comparison), then a rotating 5-day grid on the best destinations per gateway,
+//      then follow-up days that the price strips show as cheaper.
 // A family price is only ever emitted from a live search for that exact date and occupancy.
 
 import { HttpError, ChallengeError, BudgetExceeded } from '../lib/http.mjs';
 import { addDays, compact, ddmmyyyy, diffDays, gridDates, windowMonths, inWindow } from '../lib/dates.mjs';
+import { dealKey } from '../lib/history.mjs';
 import { classifyCountry, countryForAirport, isAllInclusive, reputationProblem } from '../lib/filters.mjs';
 
 export const id = 'aircanada';
@@ -185,6 +188,29 @@ function safeParam(url, key) {
   try { return new URL(url).searchParams.get(key); } catch { return null; }
 }
 
+/**
+ * Published family deals of other sources worth a same-hotel, same-day live search here: the hotel
+ * is in this source's catalog (same Softvoyage id) and this source has not priced that hotel and
+ * day for crossCheckFreshDays. Cheapest first, one per hotel/gateway/day.
+ */
+export function crossCheckTargets({ publishedFamily = [], catalog = {}, familySeen = {}, day, cfg }) {
+  const acfg = cfg.sources.aircanada;
+  const bySv = new Map();
+  for (const h of Object.values(catalog)) if (h?.source === id && h.ext?.sv && h.ext?.ap && h.ext?.dd) bySv.set(String(h.ext.sv), h);
+  const out = new Map();
+  for (const d of [...publishedFamily].sort((a, b) => a.price - b.price)) {
+    if (d.source === id || d.departDate < day) continue;
+    const sv = String(catalog[`${d.source}:${d.hotelId}`]?.ext?.sv ?? d.hotelId);
+    const h = bySv.get(sv);
+    if (!h) continue;
+    const key = dealKey({ party: 'family4', source: id, hotelId: h.hotelId, gateway: d.gateway, departDate: d.departDate, nights: d.nights ?? cfg.nights });
+    const seen = familySeen[key];
+    if (seen && diffDays(day, seen) < (acfg.crossCheckFreshDays ?? 2)) continue;
+    if (!out.has(key)) out.set(key, { key, gateway: d.gateway, date: d.departDate, hotel: h, otherPrice: d.price, otherSource: d.source });
+  }
+  return [...out.values()];
+}
+
 /** k-th cheapest per-person price among hotels that qualify and take 2 adults + 2 children. */
 export function pairStrength(offers, cfg, k = 3) {
   const prices = offers
@@ -224,7 +250,7 @@ export function followUpCandidates(searchResults, cfg) {
 
 export async function collect(ctx) {
   const offers = [];
-  const stats = { promoCalls: 0, searchCalls: 0, searches: 0, pagesBeyondFirst: 0, refresh: 0, grid: 0, followUps: 0, extraGrid: 0 };
+  const stats = { promoCalls: 0, searchCalls: 0, searches: 0, pagesBeyondFirst: 0, refresh: 0, crossCheck: 0, grid: 0, followUps: 0, extraGrid: 0 };
   try {
     await collectInto(ctx, offers, stats);
   } catch (e) {
@@ -446,6 +472,26 @@ async function collectInto(ctx, offers, stats) {
     for (const d of refresh) {
       if (http.used - used0 >= searchBudget * acfg.refreshShare) break;
       await search(d.gateway, d.group, d.departDate, 'refresh');
+    }
+    // c1b) cross-check other sources' published family deals: the same hotel and day here
+    for (const t of crossCheckTargets({ publishedFamily: hints.publishedFamily, catalog: ctx.catalog, familySeen: hints.familySeen, day, cfg }).slice(0, acfg.crossCheckMax ?? 0)) {
+      if (http.remaining <= 0) break;
+      if (offers.some(o => o.party === 'family4' && o.hotelId === t.hotel.hotelId && o.gateway === t.gateway && o.departDate === t.date)) continue;
+      try {
+        const j = await api('/packages-search/search', {
+          orig: t.gateway, destId: t.hotel.hotelId, destType: 'HOTEL', dest: t.hotel.ext.dd,
+          adults: String(cfg.parties.family4.adults), 'child-ages': cfg.parties.family4.childAges.join(','),
+          'dep-date': compact(t.date), 'ret-date': compact(addDays(t.date, cfg.nights)), cabin: 'Y', lang: 'fr', rooms: '1', hotels: t.hotel.ext.sv, sort: 'priceasc',
+        });
+        stats.searchCalls++; stats.crossCheck++;
+        const got = offersFromSearch(j, { gateway: t.gateway, dest: t.hotel.ext.ap, date: t.date, cfg });
+        offers.push(...got);
+        const f = got.find(o => o.party === 'family4' && o.hotelId === t.hotel.hotelId);
+        log(`  cross-check ${t.gateway} ${t.date} ${t.hotel.name}: ${t.otherSource} ${t.otherPrice} $, here ${f ? f.priceTotal + ' $' : 'not sold for the family'}`);
+      } catch (e) {
+        if (e instanceof ChallengeError || e instanceof BudgetExceeded) throw e;
+        log(`  cross-check ${t.key} failed: ${e.message}`);
+      }
     }
     // c2) rotating grid on the best destinations
     const grid = gridDates(cfg.window, acfg.gridStepDays, runCount % acfg.gridStepDays);

@@ -1,0 +1,106 @@
+{
+ "results": {
+  "metaData": {
+   "totalAvailable": 1,
+   "currentStart": 0,
+   "currentEnd": 0
+  },
+  "packages": [
+   {
+    "hotelId": "PUJSUN",
+    "svHotelId": "12445",
+    "roomId": "DLPD",
+    "information": {
+     "checkIn": "20270819",
+     "checkOut": "20270826",
+     "destination": "PUJ",
+     "distanceToAirportKm": 9.5,
+     "mealPlanName": "Formule tout-inclus",
+     "origin": "YUL",
+     "packageInclusions": "Vol + transfert + hôtel",
+     "refundable": true,
+     "transferIncluded": true
+    },
+    "pricing": {
+     "grandTotal": 4956,
+     "perPaxType": [
+      {
+       "paxCount": 2,
+       "paxType": "A",
+       "price": 1098,
+       "taxFees": 631,
+       "total": 1729
+      },
+      {
+       "paxAge": 7,
+       "paxCount": 1,
+       "paxType": "C",
+       "price": 118,
+       "taxFees": 631,
+       "total": 749
+      },
+      {
+       "paxAge": 10,
+       "paxCount": 1,
+       "paxType": "C",
+       "price": 118,
+       "taxFees": 631,
+       "total": 749
+      }
+     ],
+     "total": 4956
+    },
+    "alternateDates": [
+     {
+      "date": "2027-08-17",
+      "price": 1919
+     },
+     {
+      "date": "2027-08-18",
+      "price": 1899
+     },
+     {
+      "date": "2027-08-19",
+      "price": 1729
+     },
+     {
+      "date": "2027-08-20",
+      "price": 1839
+     },
+     {
+      "date": "2027-08-21",
+      "price": 1799
+     }
+    ]
+   }
+  ]
+ },
+ "hotels": {
+  "PUJSUN": {
+   "name": "Sunscape Coco Punta Cana",
+   "starCategory": 4,
+   "rating": {
+    "ratingImageUrl": "https://www.tripadvisor.com/img/cdsi/img2/ratings/traveler/4.0-66925-5.svg",
+    "reviews": 4109,
+    "source": "TA",
+    "value": 4
+   },
+   "destination": "Punta Cana",
+   "destinationId": "10",
+   "rooms": {
+    "DLPD": {
+     "mealPlanCode": "AI"
+    }
+   },
+   "media": {
+    "images": [
+     {
+      "altText": "Vue aérienne sur l'océan du complexe",
+      "description": "Vue aérienne sur l'océan du complexe",
+      "url": "https://vacations.aircanada.com/.imaging/focalarea/{VARIATION}/{SIZE}/dam/jcr:c7201d79-0ce0-4fce-b526-d4a35946d6e3/Sunscape-Coco-Punta-Cana-202511-PUJSUN-01_Resort-aerial-oceanview.jpg"
+     }
+    ]
+   }
+  }
+ }
+}

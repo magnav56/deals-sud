@@ -11,7 +11,8 @@ budget 5500 $, affichage jusqu’à 5600 $) et pour 2 adultes.
 | `collector/` | Node.js price collector (no npm dependencies). `run.mjs` is the only entry point. |
 | `collector/config.mjs` | Every trip parameter: dates, nights, stars, reputation rule, countries allowed/denied, gateways, family, request budget, paths. |
 | `collector/sources/` | One adapter per source (`sunwing.mjs`, `redtag.mjs`, `aircanada.mjs`) plus the registry `index.mjs`. |
-| `collector/lib/` | Pure logic: dates, filters, history/flags/alerts, scoring, same-hotel matching across sources, output validation, file writing. |
+| `collector/signals/` | Deal-curation sites read for general alerts (`yuldeals.mjs`), plus the registry `index.mjs`. |
+| `collector/lib/` | Pure logic: dates, filters, history/flags/alerts, online evidence (`online.mjs`), scoring, same-hotel matching across sources, output validation, file writing. |
 | `collector/tests/` | `node --test` tests with fixtures (no network). |
 | `collector/tools/verify-links.mjs` | Optional spot-check: opens a few booking links (Air Canada API; Red Tag search + its price verification step) and compares hotel, day, occupancy and price. |
 | `data/` | State kept between runs: `history.json` (price series + alerts), `catalog.json` (hotels), `state.json` (source scheduling + per-day minimums), `last-run.json` (stats of the last run). |
@@ -88,12 +89,40 @@ runs on the same day never add duplicate history points or alerts. The first eve
 - **Sunwing**: static `page-data.json` feed of featured offers (2 adults, no rating). Its booking
   engine is behind bot protection and is never requested; links point to it for a human.
 - A bot challenge or 403 stops that source for the run (marked `ok: false`), never retried or bypassed.
+- **Cross-checks** (for the online comparison below): Air Canada Vacations also prices, for the exact
+  hotel and day, up to 12 published Red Tag family deals whose hotel it sells (1 request each); Red Tag
+  verifies up to 4 published Air Canada Vacations family deals whose hotel it sells. A hotel and day
+  priced by that source in the last 2 days is skipped.
+- **YUL Deals** (deal-curation site, not a price source): its Atom feed is read once per run
+  (`www.yuldeals.com/atom/1`, robots.txt allows it with a 5 s crawl-delay).
+
+## Online alerts (what is published online, not only our history)
+
+Researched in `research/online-signals.md`. Only two signals turned out reliable:
+- **Same package cheaper than elsewhere** (`online-cross-source`): the same hotel, gateway, day and
+  party priced by another source (Air Canada Vacations live search vs Red Tag *verified* price; Sunwing
+  feed for 2 adults). The listed deal carries `online[]` evidence when the other source is dearer by
+  ≥ 50 $ (both prices seen in the last 3 days, within 2 days of each other); it alerts when the gap is
+  ≥ 150 $ **and** ≥ 3 %. It alerts once, and again only if the gap grows by ≥ 150 $. Score: +0.5 per
+  % of gap, at most +3.
+- **Deal posted by YUL Deals** (`online-deal-site`, no deal attached): a post about a sun destination
+  (never Cuba) whose travel months overlap June-August 2027; alert on the day it first appears.
+  Mostly flight-only deals: the message says so.
+Not used, because they are marketing: the operators' "was"/"regular" prices (Air Canada Vacations on
+80 % of family results, 5-96 % off, never seen as a real earlier price; Sunwing on 100 % of offers;
+Red Tag only passes Air Canada's through). No online "typical price" for packages could be reached
+without bypassing bot protection or robots.txt. Thresholds are in `config.online` / `config.signals`.
+Facts already alerted are kept in `history.onlineFacts` (`d` last alert day, `l` last day true,
+`s` gap); they expire 14 days after they stop being true, like the alerts.
 
 ## Output
 
 `site/data/deals.json` — see the contract in `collector/lib/validate.mjs` (checked before every write;
 the file is written atomically). Additions to the agreed shape: `deals[].history.lastSeen` and
-`deals[].hotel.ratingSource` (`tripadvisor` | `trustyou` | null). `operator` is the real tour operator
+`deals[].hotel.ratingSource` (`tripadvisor` | `trustyou` | null), optional `deals[].online` =
+`[{ kind: 'cross-source', source, sourceId, referencePrice, savings, pct, url, seenAt }]` (the same package
+at a dearer source, largest gap first), and on alerts optional `url` / `source`; `dealId` is null only
+for `online-deal-site` alerts. `operator` is the real tour operator
 (e.g. Transat Holidays for a Red Tag row), `source` the site the price came from. For Red Tag,
 `history.lastSeen` is the day of the last price verification.
 The same hotel is recognised across sources (shared Softvoyage hotel id, else the name) and always
@@ -106,7 +135,10 @@ cheapest qualifying price per departure day and gateway, even above 5600 $ for t
 Score (0-100, `collector/lib/scoring.mjs`): 60 % price (vs. the median of comparable offers: same
 party, star level and month; for the family also how far under the budget), 25 % reputation
 (TripAdvisor score and review count), 15 % stars; +15 for a family total within the 5500 $ budget; −5 for buffer-week dates, −5 without a
-rating. Alerts are newest first and, within a day, family first, then under-budget, new low, price drop.
+rating; up to +3 when the same package is dearer at another source (see Online alerts). Alerts are newest
+first and, within a day, family first, then under-budget, new low, price drop, cheaper than elsewhere,
+then deal-site posts. The site shows the 4 newest alerts with at least 2 online ones when there are any
+("Voir les N alertes" for the rest).
 
 ## Add a source
 

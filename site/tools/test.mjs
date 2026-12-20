@@ -208,6 +208,82 @@ test('score partiel : forfaits notés d’abord', () => {
   assert.deepEqual(L.rankDeals(d.deals).map((x) => x.id), ['c', 'b', 'a']);
 });
 
+test('preuves en ligne : lecture sûre du champ facultatif deal.online', () => {
+  const d = L.normalizeData({ deals: [
+    { id: 'a', party: 'family4', hotel: { name: 'A' }, departDate: '2027-07-10', priceTotal: 5300, online: [
+      { kind: 'cross-source', source: 'Vacances Air Canada', referencePrice: 5600, savings: 300, pct: 0.054, url: 'https://vacations.aircanada.com/x', seenAt: '2026-12-19' },
+      { kind: 'cross-source', source: 'Red Tag (Vacances Transat)', referencePrice: 5900, savings: 600, pct: 0.1, url: 'javascript:alert(1)', seenAt: 'pas une date' },
+      { kind: 'was-price', source: 'Pub', referencePrice: 9000, savings: 3700 },
+      { kind: 'cross-source', source: '', referencePrice: 6000, savings: 700 },
+      { kind: 'cross-source', source: 'X', referencePrice: 5000, savings: -300 },
+      null, 'x',
+    ] },
+    { id: 'b', party: 'family4', hotel: { name: 'B' }, departDate: '2027-07-10', priceTotal: 5300 },
+    { id: 'c', party: 'family4', hotel: { name: 'C' }, departDate: '2027-07-10', priceTotal: 5300, online: 'nope' },
+  ] });
+  const [a, b, c] = d.deals;
+  assert.equal(a.online.length, 2, 'types inconnus, sources vides et écarts négatifs écartés');
+  assert.equal(a.online[0].savings, 600, 'le plus gros écart d’abord');
+  assert.equal(a.online[0].url, null, 'lien non http(s) retiré');
+  assert.equal(a.online[0].seenAt, null);
+  assert.deepEqual(b.online, []);
+  assert.deepEqual(c.online, []);
+  const lines = L.dealOnlineLines(a);
+  assert.equal(lines.length, 2);
+  assert.equal(lines[0].text, `600${NB}$ de moins que sur Red Tag`);
+  assert.equal(lines[1].title, `Même forfait (même hôtel, même jour, même aéroport) à 5${NB}600${NB}$ sur Vacances Air Canada, prix vu le 19 déc.`);
+  assert.equal(lines[1].url, 'https://vacations.aircanada.com/x');
+  assert.deepEqual(L.dealOnlineLines(b), []);
+  assert.equal(L.sourceShort('Red Tag (Vacances Transat)'), 'Red Tag');
+  assert.equal(L.sourceShort('YUL Deals'), 'YUL Deals');
+});
+
+test('alertes en ligne : titres, liens sûrs, alerte générale sans forfait', () => {
+  const d = L.normalizeData({
+    deals: [{ id: 'a', party: 'family4', hotel: { name: 'A' }, departDate: '2027-07-10', priceTotal: 5300,
+      online: [{ kind: 'cross-source', source: 'Red Tag (Vacances Transat)', referencePrice: 5600, savings: 300 }] }],
+    alerts: [
+      { type: 'online-cross-source', dealId: 'a', date: '2026-12-20', message: 'Moins cher qu’ailleurs : …', source: 'Red Tag (Vacances Transat)', url: 'https://secure-res.redtag.ca/x' },
+      { type: 'online-deal-site', dealId: null, date: '2026-12-20', message: 'YUL Deals signale : « Montreal to Cancun »', source: 'YUL Deals', url: 'https://www.yuldeals.com/x' },
+      { type: 'online-deal-site', dealId: null, date: '2026-12-20', message: 'Sans source', url: 'javascript:alert(1)' },
+      { type: 'online-cross-source', dealId: 'a', date: '2026-12-19' },
+    ],
+  });
+  const byId = new Map(d.deals.map((x) => [x.id, x]));
+  const items = L.alertsForParty(d, 'family4', byId);
+  assert.equal(items.length, 4);
+  assert.ok(items.every((x) => L.isOnlineAlert(x.alert)));
+  const t = items.map((x) => L.alertText(x.alert, x.deal, d));
+  assert.equal(t[0].title, 'Moins cher que sur Red Tag');
+  assert.equal(t[1].title, 'Aubaine signalée par YUL Deals');
+  assert.equal(t[2].title, 'Aubaine signalée par un site d’aubaines');
+  assert.equal(t[3].title, 'Moins cher que sur Red Tag', 'sans source dans l’alerte : celle du forfait');
+  assert.ok(t[3].detail.length > 0);
+  assert.equal(items[1].alert.url, 'https://www.yuldeals.com/x');
+  assert.equal(items[2].alert.url, null, 'lien dangereux retiré');
+  assert.equal(items[1].deal, null);
+  // aussi visible côté « 2 adultes » (alerte générale)
+  assert.equal(L.alertsForParty(d, 'adults2', byId).length, 2);
+  assert.equal(L.isOnlineAlert({ type: 'lowest-ever' }), false);
+});
+
+test('alertes repliées : toujours un mélange suivi local / en ligne', () => {
+  const mk = (type, i) => ({ alert: { type, i }, deal: null });
+  const local = [0, 1, 2, 3, 4, 5].map((i) => mk('price-drop', i));
+  const online = [6, 7, 8].map((i) => mk('online-cross-source', i));
+  const ids = (xs) => xs.map((x) => x.alert.i);
+  // 6 locales plus récentes puis 3 en ligne : 2 locales + 2 en ligne, ordre conservé
+  assert.deepEqual(ids(L.visibleAlerts([...local, ...online], 4)), [0, 1, 6, 7]);
+  // une seule alerte en ligne : 3 locales + 1 en ligne
+  assert.deepEqual(ids(L.visibleAlerts([...local, online[0]], 4)), [0, 1, 2, 6]);
+  // peu de locales : les en ligne complètent
+  assert.deepEqual(ids(L.visibleAlerts([local[0], ...online], 4)), [0, 6, 7, 8]);
+  // aucune en ligne, ou moins de 4 en tout
+  assert.deepEqual(ids(L.visibleAlerts(local, 4)), [0, 1, 2, 3]);
+  assert.deepEqual(ids(L.visibleAlerts([local[0], online[0]], 4)), [0, 6]);
+  assert.deepEqual(L.visibleAlerts([], 4), []);
+});
+
 test('mini-courbe', () => {
   assert.equal(L.sparkPath([['2026-12-01', 5000]], 72, 30), null);
   const p = L.sparkPath([['2026-12-01', 5200], ['2026-12-05', 5000], ['2026-12-18', 4890]], 72, 30, 4);

@@ -93,6 +93,8 @@ export const config = {
       ratioDays: 7, // verified/feed ratio of a hotel+operator corrects its other candidates this long
       candidateDays: 7, // a candidate not seen in a search for this long is forgotten
       maxCandidates: 400,
+      crossCheckPerRun: 4, // published Air Canada Vacations family deals also verified here (cross-source price)
+      crossCheckFreshDays: 2, // ... unless Red Tag verified that hotel and day this recently
     },
     aircanada: {
       enabled: true,
@@ -107,6 +109,8 @@ export const config = {
       refreshShare: 0.25, // live-search share for re-checking the published family deals
       gridShare: 0.55, // live-search share for the rotating date grid; the rest goes to follow-ups
       maxPagesPerSearch: 3, // 24 results per page
+      crossCheckMax: 12, // live searches per run for published Red Tag family deals of hotels Air Canada Vacations sells
+      crossCheckFreshDays: 2, // ... unless Air Canada Vacations priced that hotel and day this recently
     },
   },
 
@@ -124,6 +128,34 @@ export const config = {
   },
   flags: { dropPct: 0.03, dropAbs: 50, dropRecentDays: 7 },
   alerts: { keepDays: 14, dropPct: 0.05, dropAbs: 150 },
+
+  // ---- Online evidence ("is this price low according to what is published online") ---------
+  // See research/online-signals.md. Only signals found reliable are used:
+  //  - cross-source: the same hotel, gateway, day and party priced by another source (Air Canada
+  //    Vacations live search vs Red Tag price-verified total, Sunwing feed for 2 adults). Both
+  //    prices are real published prices; the listed deal is the cheaper one.
+  //  - deal sites: posts of YUL Deals (Atom feed) about a sun destination with travel possible in
+  //    the trip window (general alert, no deal attached).
+  // Not used (marketing noise): operators' "was"/"regular" prices (Air Canada Vacations wasPrice on
+  // ~85 % of family results, 5-96 % off; Sunwing RegPrice on 100 % of offers; Red Tag wasPriceTaxin
+  // is the same Air Canada figure passed through).
+  online: {
+    crossSource: {
+      minEvidence: 50, // smaller gaps (e.g. the same package via an agency, +/- 20 $) are not shown
+      alertMinAbs: 150, // alert when the other source is dearer by >= 150 $ ...
+      alertMinPct: 0.03, // ... and by >= 3 % of its price
+      maxAgeDays: 3, // the other price was observed in the last 3 days ...
+      maxGapDays: 2, // ... and within 2 days of the listed price
+      refireAbs: 150, // the same deal alerts again only if the gap grew by >= 150 $ since its last alert
+    },
+    // score nudge: +0.5 point per % cheaper than the dearest fresh other source, at most +3 (out of 100)
+    scoreBonusPerPct: 0.5,
+    scoreBonusMax: 3,
+  },
+  // Deal-curation sites read once per run (not price sources: they only raise general alerts).
+  signals: {
+    yuldeals: { enabled: true, maxRequests: 2, intervalMs: 5000, maxAgeDays: 30 },
+  },
 
   // ---- Files -----------------------------------------------------------------------------
   paths: {

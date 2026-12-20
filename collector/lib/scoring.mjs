@@ -1,4 +1,5 @@
 // Deal score, 0-100. Higher = better deal. The whole formula lives in scoreDeal().
+import { onlineScoreBonus } from './online.mjs';
 
 const clamp01 = x => Math.max(0, Math.min(1, x));
 const median = arr => {
@@ -50,6 +51,8 @@ export function buildReference(deals) {
  *  family bonus: +15 when the total is within the budget (5500 $), so deals within the budget
  *               rank above those between the budget and maxShown
  *  penalties: -5 for a buffer-week departure, -5 for a missing rating
+ *  online nudge: + up to 3 when another source prices the very same package higher (cross-source
+ *               evidence, both real prices; +0.5 per % of gap). Announced "was" prices are never used.
  */
 export function scoreDeal(d, referencePrice, cfg) {
   const ratio = d.priceTotal / referencePrice;
@@ -69,6 +72,7 @@ export function scoreDeal(d, referencePrice, cfg) {
   if (d.party === 'family4' && d.priceTotal <= cfg.family.budget) score += 15;
   if (!d.inCoreWindow) score -= 5;
   if (r == null) score -= 5;
+  if (cfg.online) score += onlineScoreBonus(d, cfg);
   return Math.round(Math.max(0, Math.min(100, score)) * 10) / 10;
 }
 

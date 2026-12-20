@@ -3,7 +3,7 @@
 
 import {
   GATEWAYS, GATEWAY_CITY, normalizeData, rankDeals, groupByHotel, dealsForParty, budgetStatus,
-  dealBadges, alertsForParty, alertText, dailyMins, cheapestDay, chartGeometry, nearestDay, sparkPath, starsText,
+  dealBadges, dealOnlineLines, sourceShort, alertsForParty, alertText, isOnlineAlert, visibleAlerts, dailyMins, cheapestDay, chartGeometry, nearestDay, sparkPath, starsText,
   fmtPrice, fmtInt, fmtDecimal, fmtDelta, fmtDay, fmtDayWeek, fmtDayLong, fmtStamp, fmtRelative,
   hoursOld, addDays, safeUrl,
 } from './lib.js';
@@ -70,6 +70,8 @@ const ICONS = {
   check: 'M3 8.5l3.2 3L13 4.5',
   over: 'M8 13V3.5M4 7.5l4-4 4 4',
   ext: 'M6.5 3.5H3.5v9h9v-3M9.5 2.5h4v4M13.5 2.5 7.5 8.5',
+  // globe : information trouvée en ligne
+  online: 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM2 8h12M8 2c1.7 1.6 2.5 3.6 2.5 6S9.7 12.4 8 14M8 2C6.3 3.6 5.5 5.6 5.5 8s.8 4.4 2.5 6',
 };
 const icon = (name) => svg('svg', { class: `ico ico-${name}`, viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' },
   svg('path', { d: ICONS[name] || ICONS.check }));
@@ -223,22 +225,32 @@ function renderAlerts() {
   if (!items.length) {
     const since = state.data.trackingSince ? ` depuis le début du suivi (${fmtDay(state.data.trackingSince)})` : '';
     box.append(el('p', { class: 'empty' },
-      'Aucune alerte pour l’instant. Une alerte apparaît ici quand un prix baisse ou atteint son plus bas', since, '.'));
+      'Aucune alerte pour l’instant. Une alerte apparaît ici quand un prix baisse ou atteint son plus bas', since,
+      ', ou quand le même forfait est nettement moins cher qu’ailleurs.'));
     return;
   }
   const list = el('ul', { class: 'alerts' });
-  items.forEach(({ alert, deal }, i) => {
+  // Replié : les plus récentes, avec toujours un mélange « suivi local » / « en ligne »
+  const shown = new Set(visibleAlerts(items, ALERTS_SHOWN));
+  items.forEach((it) => {
+    const { alert, deal } = it;
     const { title, detail } = alertText(alert, deal, state.data);
-    const kind = alert.type === 'lowest-ever' ? 'low' : alert.type === 'new-under-budget' ? 'new' : 'drop';
+    const online = isOnlineAlert(alert);
+    const kind = online ? 'online' : alert.type === 'lowest-ever' ? 'low' : alert.type === 'new-under-budget' ? 'new' : 'drop';
     const inner = [
       el('span', { class: `alert-ico k-${kind}` }, icon(kind)),
-      el('span', { class: 'alert-text' }, el('strong', null, title), el('span', null, detail)),
+      el('span', { class: 'alert-text' },
+        el('strong', null, title),
+        el('span', null, detail),
+        el('span', { class: `alert-basis${online ? ' is-online' : ''}` }, online ? 'Info en ligne' : 'Notre suivi des prix')),
       alert.date ? el('time', { class: 'alert-date', datetime: alert.date }, fmtDay(alert.date)) : null,
     ];
     const node = deal
       ? el('button', { type: 'button', class: 'alert', onclick: () => focusDeal(deal.id) }, inner)
-      : el('div', { class: 'alert alert-static' }, inner);
-    list.append(el('li', { hidden: !state.alertsOpen && i >= ALERTS_SHOWN }, node));
+      : el('div', { class: `alert alert-static${online ? ' alert-online' : ''}` }, inner);
+    // le lien vers la preuve est à côté du bouton (pas de lien dans un bouton)
+    const proof = alert.url ? extLink(alert.url, 'alert-link', `Voir sur ${alert.source ? sourceShort(alert.source) : 'le site'}`, icon('ext')) : null;
+    list.append(el('li', { hidden: !state.alertsOpen && !shown.has(it) }, node, proof));
   });
   box.append(list);
   if (items.length > ALERTS_SHOWN) {
@@ -356,6 +368,11 @@ function renderCard(g, i) {
 
   const badges = dealBadges(d, state.data).map((b) => el('span', { class: `badge b-${b.kind}` }, icon(b.kind), b.text));
   if (!d.inCoreWindow) badges.push(bufferBadge());
+  // Preuves en ligne : le même forfait plus cher ailleurs (avec lien pour le voir)
+  const online = dealOnlineLines(d).map((l) => el('li', { class: 'ev' },
+    el('span', { class: 'ev-text', title: l.title }, icon('online'), l.text,
+      el('span', { class: 'sr-only' }, ` — ${l.title}`)),
+    l.url ? extLink(l.url, 'ev-link', 'voir', el('span', { class: 'sr-only' }, ` le prix sur ${l.text.replace(/^.* sur /, '')} (nouvel onglet)`), icon('ext')) : null));
 
   const status = fam ? budgetStatus(d.priceTotal, state.data.family) : null;
   const budget = status === 'within'
@@ -379,6 +396,7 @@ function renderCard(g, i) {
           meta.length ? el('p', { class: 'meta' }, meta.flatMap((m, k) => (k ? [el('span', { class: 'sep', 'aria-hidden': 'true' }, '·'), m] : [m]))) : null),
         h.image ? el('img', { class: 'thumb', src: h.image, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', width: '64', height: '64', onerror: (e) => e.target.remove() }) : null),
       badges.length ? el('p', { class: 'badges' }, badges) : null,
+      online.length ? el('ul', { class: 'evidence', 'aria-label': 'Comparaison avec d’autres sites' }, online) : null,
       el('p', { class: 'trip' },
         el('span', { class: 'gw', title: city(d.gateway) }, d.gateway),
         el('span', null,
@@ -408,6 +426,7 @@ function otherDates(g) {
   const rows = g.others.map((o) => {
     const status = fam ? budgetStatus(o.priceTotal, state.data.family) : null;
     const low = dealBadges(o, state.data).find((f) => f.kind === 'low');
+    const ev = dealOnlineLines(o, 1)[0];
     const li = el('li', { class: 'odate' },
       el('span', { class: 'od-when' },
         el('span', { class: 'od-gw', title: city(o.gateway) }, o.gateway),
@@ -416,7 +435,8 @@ function otherDates(g) {
       el('span', { class: 'od-price' },
         el('strong', null, fmtPrice(o.priceTotal)),
         status === 'within' ? el('span', { class: 'od-flag within', title: 'Dans le budget' }, icon('check'), el('span', { class: 'sr-only' }, 'dans le budget')) : null,
-        low ? el('span', { class: 'od-flag low', title: low.text }, icon('low'), el('span', { class: 'sr-only' }, low.text)) : null),
+        low ? el('span', { class: 'od-flag low', title: low.text }, icon('low'), el('span', { class: 'sr-only' }, low.text)) : null,
+        ev ? el('span', { class: 'od-flag online', title: `${ev.text}. ${ev.title}` }, icon('online'), el('span', { class: 'sr-only' }, ev.text)) : null),
       extLink(o.bookUrl, 'od-book', 'Réserver',
         el('span', { class: 'sr-only' }, ` — départ ${fmtDayWeek(o.departDate)} de ${city(o.gateway)} (nouvel onglet)`), icon('ext')));
     state.rowEls.set(o.id, li);

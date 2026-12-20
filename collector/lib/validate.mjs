@@ -7,6 +7,9 @@ const isNum = x => typeof x === 'number' && Number.isFinite(x);
 const isStr = x => typeof x === 'string';
 const orNull = f => x => x === null || f(x);
 const isUrl = x => isStr(x) && /^https:\/\/\S+$/.test(x);
+const isWebUrl = x => isStr(x) && /^https?:\/\/\S+$/.test(x);
+const ONLINE_KINDS = ['cross-source'];
+const ALERT_TYPES = ['lowest-ever', 'price-drop', 'new-under-budget', 'online-cross-source', 'online-deal-site'];
 
 export function validateOutput(o) {
   const errs = [];
@@ -57,6 +60,17 @@ export function validateOutput(o) {
     check(Array.isArray(hi.series) && hi.series.length > 0 && hi.series.every(x => Array.isArray(x) && DATE.test(x[0]) && isNum(x[1])), `${p}.history.series`, '[[date, price], ...]');
     check(Array.isArray(d.flags) && d.flags.every(f => ['lowest-ever', 'price-drop', 'new', 'under-budget'].includes(f)), `${p}.flags`, 'known flags');
     check(isNum(d.score) && d.score >= 0 && d.score <= 100, `${p}.score`, '0..100');
+    // optional online evidence (additive field)
+    check(d.online === undefined || Array.isArray(d.online), `${p}.online`, 'array when present');
+    for (const [j, e] of (Array.isArray(d.online) ? d.online : []).entries()) {
+      const q = `${p}.online[${j}]`;
+      check(ONLINE_KINDS.includes(e?.kind), `${q}.kind`, 'known kind');
+      check(isStr(e?.source) && e.source.length > 0, `${q}.source`, 'string');
+      check(orNull(isNum)(e?.referencePrice ?? null) && orNull(isNum)(e?.savings ?? null) && orNull(isNum)(e?.pct ?? null), q, 'referencePrice/savings/pct numbers or null');
+      if (e?.kind === 'cross-source') check(isNum(e.referencePrice) && e.referencePrice > d.priceTotal && Math.abs(e.referencePrice - d.priceTotal - e.savings) < 0.02 && e.pct > 0 && e.pct < 1, q, 'cross-source: referencePrice > priceTotal, savings = difference, 0 < pct < 1');
+      check(e?.url == null || isWebUrl(e.url), `${q}.url`, 'http(s) url or null');
+      check(e?.seenAt == null || DATE.test(e.seenAt), `${q}.seenAt`, 'date or null');
+    }
   }
   for (const party of ['family4', 'adults2']) {
     const arr = o.byDay?.[party];
@@ -71,8 +85,11 @@ export function validateOutput(o) {
   check(Array.isArray(o.alerts), 'alerts', 'array expected');
   for (const [i, a] of (o.alerts ?? []).entries()) {
     const p = `alerts[${i}]`;
-    check(['lowest-ever', 'price-drop', 'new-under-budget'].includes(a.type), `${p}.type`, 'known type');
-    check(isStr(a.dealId) && DATE.test(a.date) && isStr(a.message), p, 'dealId/date/message');
+    check(ALERT_TYPES.includes(a.type), `${p}.type`, 'known type');
+    // only a deal-site post may have no deal
+    check((isStr(a.dealId) || (a.dealId === null && a.type === 'online-deal-site')) && DATE.test(a.date) && isStr(a.message), p, 'dealId/date/message');
+    check(a.url === undefined || isWebUrl(a.url), `${p}.url`, 'http(s) url when present');
+    check(a.source === undefined || isStr(a.source), `${p}.source`, 'string when present');
   }
   return errs;
 }

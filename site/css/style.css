@@ -23,6 +23,8 @@
   --drop-bg: #f8e4dc;
   --new: #5a3f9a;
   --new-bg: #ebe5f6;
+  --online: #2f5f8f;
+  --online-bg: #e1ebf5;
   --buffer: #6b5d4f;
   --band: rgba(107, 93, 79, 0.09);
   --s-YUL: #257de0;
@@ -55,6 +57,8 @@
     --drop-bg: #3d231a;
     --new: #c4b2f2;
     --new-bg: #2d2542;
+    --online: #9cc4ef;
+    --online-bg: #1c2d40;
     --buffer: #b5a693;
     --band: rgba(181, 166, 147, 0.1);
     --s-YUL: #338ced;
@@ -186,6 +190,16 @@ button.alert:hover { border-color: var(--axis); }
 .k-low { color: var(--low); background: var(--low-bg); }
 .k-drop { color: var(--drop); background: var(--drop-bg); }
 .k-new { color: var(--new); background: var(--new-bg); }
+.k-online { color: var(--online); background: var(--online-bg); }
+.alert-online { border-style: dashed; }
+.alert-basis { font-size: 0.75rem; margin-top: 2px; letter-spacing: 0.01em; }
+.alert-text .alert-basis.is-online { color: var(--online); font-weight: 600; }
+.alerts li { display: flex; flex-direction: column; align-items: stretch; }
+.alert-link {
+  align-self: flex-end; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 6px 4px 0;
+  font-size: 0.8125rem; font-weight: 600; color: var(--online); text-decoration: underline; text-underline-offset: 2px;
+}
+.alert-link .ico { width: 0.9em; height: 0.9em; }
 .alert-text { display: flex; flex-direction: column; min-width: 0; }
 .alert-text strong { font-weight: 650; }
 .alert-text span { color: var(--ink-2); }
@@ -226,6 +240,13 @@ button.alert:hover { border-color: var(--axis); }
 .b-new { color: var(--new); background: var(--new-bg); }
 .b-buffer { color: var(--buffer); background: transparent; border: 1.5px dashed var(--axis); }
 .b-buffer.small { font-size: 0.75rem; padding: 1px 7px; font-weight: 600; }
+
+/* preuves en ligne sur la carte : le même forfait plus cher ailleurs */
+.evidence { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ev { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8125rem; color: var(--online); }
+.ev-text { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.ev-link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; color: var(--online); text-decoration: underline; text-underline-offset: 2px; }
+.ev-link .ico { width: 0.85em; height: 0.85em; }
 
 .trip { display: flex; gap: 10px; align-items: baseline; font-size: 0.9375rem; }
 .gw, .od-gw {
@@ -279,6 +300,7 @@ button.alert:hover { border-color: var(--axis); }
 .od-flag { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 13px; }
 .od-flag.within { color: var(--good); background: var(--good-bg); }
 .od-flag.low { color: var(--low); background: var(--low-bg); }
+.od-flag.online { color: var(--online); background: var(--online-bg); }
 .od-book {
   display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 6px 10px;
   border-radius: 10px; font-weight: 600; font-size: 0.875rem; text-decoration: none; background: var(--surface-2); color: var(--ink);

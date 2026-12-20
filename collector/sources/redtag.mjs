@@ -18,7 +18,9 @@
 //      opened, nothing is booked or held, no personal data is sent.
 //   3. Queue: the best candidates (best per hotel first, cheapest first) and the published Red Tag
 //      deals whose verification is getting old are verified in later runs, grouped by gateway and
-//      day (1 search page opens a session, then 2 requests per hotel).
+//      day (1 search page opens a session, then 2 requests per hotel). A few published family deals
+//      of other sources (Air Canada Vacations) whose hotel Red Tag sells are verified too
+//      (crossCheckPerRun): the same hotel and day priced here gives the cross-source comparison.
 // Only verified family totals are returned as offers (they feed history, byDay and alerts). Red
 // Tag gives no verified two-adult prices: its calendars and +/- 3 day grid are only used to pick
 // the cheap days to search. A challenge/captcha/403 stops the source for the run.
@@ -221,17 +223,24 @@ export function pickSearchDates({ cfg, gateway, n, runCount, state, day }) {
  * Order in which deals get verified. Items: candidates (feed prices, state.cand) and published
  * Red Tag deals ({ key, published: true, lastSeen }). Returns the items to verify, best first:
  *   tier 0  published deals whose last verification is >= reverifyDays old (1: not verified today)
+ *   tier 0.5 cross-checks: other sources' published deals of hotels Red Tag sells (at most crossCheckPerRun)
  *   tier 1  candidates never verified (est. price <= maxShown + feedSlack)
  *   tier 2  other published deals not verified today (only when reverifyDays > 1)
  *   tier 3  candidates verified on an earlier day without a listable price
  * Within a tier: best date per hotel first (then the 2nd best...), then the estimated price.
  * The estimate corrects a feed price by the last verified/feed ratio seen for that hotel and operator.
  */
-export function verificationQueue({ cands = {}, published = [], ratios = {}, day, cfg }) {
+export function verificationQueue({ cands = {}, published = [], ratios = {}, cross = [], day, cfg }) {
   const rcfg = cfg.sources.redtag;
   const items = [];
   const pubKeys = new Set();
+  for (const c of [...cross].sort((a, b) => a.price - b.price).slice(0, rcfg.crossCheckPerRun ?? 0)) {
+    if (c.departDate < day) continue;
+    pubKeys.add(c.key);
+    items.push({ ...c, est: c.price, tier: 0.5, cross: true });
+  }
   for (const p of published) {
+    if (pubKeys.has(p.key)) continue;
     if (p.departDate < day || p.lastSeen === day) { pubKeys.add(p.key); continue; }
     pubKeys.add(p.key);
     items.push({ ...p, est: p.price, tier: diffDays(day, p.lastSeen) >= rcfg.reverifyDays ? 0 : 2 });
@@ -254,7 +263,7 @@ export function verificationQueue({ cands = {}, published = [], ratios = {}, day
 
 export async function collect(ctx) {
   const offers = [], gone = [];
-  const stats = { searches: 0, pages: 0, sessions: 0, hotelPages: 0, verifyCalls: 0, verified: 0, unavailable: 0, verifyFailed: 0, priceUp: 0, priceDown: 0 };
+  const stats = { searches: 0, pages: 0, sessions: 0, hotelPages: 0, verifyCalls: 0, verified: 0, unavailable: 0, verifyFailed: 0, priceUp: 0, priceDown: 0, crossChecks: 0 };
   try {
     await collectInto(ctx, offers, gone, stats);
   } catch (e) {
@@ -331,6 +340,7 @@ async function collectInto({ http, cfg, state, log, day, runCount = 0, hints = {
   // Hotel page + verification of the cheapest option(s): the live price for that hotel and day.
   async function verifyHotel(sess, item) {
     verifiedToday.add(item.key);
+    if (item.cross) stats.crossChecks++;
     const hotel = state.hotels[item.hotelId] ?? recordFromCatalog(catalog[`${id}:${item.hotelId}`]);
     if (!hotel) { log(`  ${item.key}: no hotel record, skipped`); return; }
     const hurl = `${BASE}search/hotel?sid=${sess.sid}&hotel_id=${encodeURIComponent(item.hotelId)}`;
@@ -369,7 +379,7 @@ async function collectInto({ http, cfg, state, log, day, runCount = 0, hints = {
         continue;
       }
       if (v.total > o.total + 1) stats.priceUp++; else if (v.total < o.total - 1) stats.priceDown++;
-      log(`    ${item.gateway} ${item.departDate} ${hotel.name} ${o.op}: search ${o.total} $ -> verified ${v.total} $`);
+      log(`    ${item.gateway} ${item.departDate} ${hotel.name} ${o.op}: search ${o.total} $ -> verified ${v.total} $${item.cross ? ` (cross-check: ${item.other} ${item.price} $)` : ''}`);
       if (o.op) state.ratios[`${item.hotelId}|${o.op}`] = { r: Math.round((v.total / o.total) * 1000) / 1000, day };
       if (!best || v.total < best.total) best = v;
     }
@@ -399,7 +409,10 @@ async function collectInto({ http, cfg, state, log, day, runCount = 0, hints = {
   };
   const qualifies = o => !rejectReason(o, cfg) && o.priceTotal <= cfg.history.familyCap;
   const published = () => (hints.publishedFamily || []).filter(d => d.source === id).map(d => ({ key: dealKey({ ...d, party: 'family4', source: id }), gateway: d.gateway, departDate: d.departDate, hotelId: d.hotelId, price: d.price, lastSeen: d.lastSeen, published: true }));
-  const queue = () => verificationQueue({ cands: state.cand, published: published(), ratios: state.ratios, day, cfg }).filter(it => !verifiedToday.has(it.key));
+  // other sources' published family deals of hotels Red Tag sells (same Softvoyage id), not priced
+  // here recently: verified as cross-checks
+  const crossList = crossCheckItems({ publishedFamily: hints.publishedFamily, familySeen: hints.familySeen, catalog, hotels: state.hotels, day, cfg });
+  const queue = () => verificationQueue({ cands: state.cand, published: published(), ratios: state.ratios, cross: crossList, day, cfg }).filter(it => !verifiedToday.has(it.key));
   const hasTime = (need = 20_000) => timeLeft() > need && http.remaining > 0;
 
   // ---- 1) family searches; verify the best of each in the same session --------------------
@@ -467,6 +480,21 @@ async function collectInto({ http, cfg, state, log, day, runCount = 0, hints = {
   for (const d of hints.publishedFamily || []) if (d.source === id) used.add(d.hotelId);
   for (const k of Object.keys(state.hotels)) if (!used.has(k)) delete state.hotels[k];
   stats.candidates = Object.keys(state.cand).length;
+}
+
+/** Cross-check items for verificationQueue (see crossCheckPerRun). */
+export function crossCheckItems({ publishedFamily = [], familySeen = {}, catalog = {}, hotels = {}, day, cfg }) {
+  const out = new Map();
+  for (const d of publishedFamily) {
+    if (d.source === id || d.departDate < day) continue;
+    const sv = String(catalog[`${d.source}:${d.hotelId}`]?.ext?.sv ?? '');
+    if (!sv || !(hotels[sv] || catalog[`${id}:${sv}`])) continue;
+    const key = dealKey({ party: 'family4', source: id, hotelId: sv, gateway: d.gateway, departDate: d.departDate, nights: d.nights ?? cfg.nights });
+    const seen = familySeen[key];
+    if (seen && diffDays(day, seen) < (cfg.sources.redtag.crossCheckFreshDays ?? 2)) continue;
+    if (!out.has(key) || d.price < out.get(key).price) out.set(key, { key, gateway: d.gateway, departDate: d.departDate, hotelId: sv, price: d.price, other: d.source });
+  }
+  return [...out.values()];
 }
 
 function recordFromCatalog(h) {

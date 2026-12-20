@@ -82,8 +82,16 @@ export function computeFlags(entry, { party, day, trackingSince, cfg }) {
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 export const frDate = d => `${Number(d.slice(8, 10))}${d.slice(8, 10) === '01' ? 'er' : ''} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
-const money = n => `${Math.round(n).toLocaleString('fr-CA').replace(/\u202f|\u00a0/g, ' ')} $`;
+export const money = n => `${Math.round(n).toLocaleString('fr-CA').replace(/\u202f|\u00a0/g, ' ')} $`;
 const GW = { YUL: 'Montréal', YQB: 'Québec' };
+
+/** Words used in alert messages: who travels and what the deal is. */
+export function describeDeal(deal) {
+  return {
+    who: deal.party === 'family4' ? 'la famille (2 adultes, 2 enfants)' : '2 adultes',
+    what: `${deal.hotel.name} (${deal.hotel.destination}), départ de ${GW[deal.gateway] ?? deal.gateway} le ${frDate(deal.departDate)}`,
+  };
+}
 
 /**
  * Alerts generated on `day` for one published deal (pure function of the stored history, so a
@@ -94,8 +102,7 @@ export function alertsFor(deal, entry, { day, trackingSince, cfg }) {
   const s = entry.s, n = s.length, cur = s[n - 1][1];
   const changedToday = s[n - 1][0] === day;
   const prev = n >= 2 ? s[n - 2][1] : null;
-  const who = deal.party === 'family4' ? 'la famille (2 adultes, 2 enfants)' : '2 adultes';
-  const what = `${deal.hotel.name} (${deal.hotel.destination}), départ de ${GW[deal.gateway] ?? deal.gateway} le ${frDate(deal.departDate)}`;
+  const { who, what } = describeDeal(deal);
   const out = [];
   const mk = (type, message) => ({ type, dealId: deal.id, date: day, message });
   if (changedToday && n >= 2 && s.slice(0, -1).every(p => cur < p[1])) {
@@ -116,7 +123,7 @@ export function mergeAlerts(stored, todays, { day, cfg }) {
   const kept = (stored ?? []).filter(a => a.date !== day && a.date >= oldest);
   const seen = new Set();
   const all = [...todays, ...kept].filter(a => {
-    const id = `${a.type}|${a.dealId}|${a.date}`;
+    const id = `${a.type}|${a.dealId}|${a.date}|${a.url ?? ''}`; // general alerts (no deal) differ by their link
     if (seen.has(id)) return false;
     seen.add(id);
     return true;
