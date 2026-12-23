@@ -1,57 +1,61 @@
 {
  "day": "2026-12-22",
- "finishedAt": "2026-12-22T17:51:17.165Z",
- "seconds": 805,
- "requests": 152,
+ "finishedAt": "2026-12-23T01:54:13.538Z",
+ "seconds": 1528,
+ "requests": 158,
  "requestsByHost": {
   "www.sunwing.ca": 18,
-  "secure-res.redtag.ca": 49,
-  "vacations.aircanada.com": 4,
-  "vacations-api.aircanada.com": 80,
+  "secure-res.redtag.ca": 74,
+  "vacations.aircanada.com": 5,
+  "vacations-api.aircanada.com": 60,
   "www.yuldeals.com": 1
  },
  "sources": {
   "sunwing": {
    "requests": 18,
-   "seconds": 32,
-   "raw": 3,
-   "kept": 3,
-   "tracked": 3,
-   "rejected": {},
+   "seconds": 31,
+   "raw": 10,
+   "kept": 8,
+   "tracked": 5,
+   "rejected": {
+    "adults-only": 1,
+    "meal": 1
+   },
    "keptBy": {
-    "adults2/YUL": 2,
+    "adults2/YUL": 7,
     "adults2/YQB": 1
    },
    "pages": 18,
-   "rawOffers": 10676,
+   "rawOffers": 10689,
    "failedPages": 0
   },
   "redtag": {
-   "requests": 49,
-   "seconds": 588,
-   "raw": 12,
-   "kept": 12,
-   "tracked": 12,
+   "requests": 74,
+   "seconds": 587,
+   "raw": 23,
+   "kept": 23,
+   "tracked": 22,
    "rejected": {},
    "keptBy": {
-    "family4/YUL": 12
+    "family4/YUL": 20,
+    "family4/YQB": 3
    },
    "searches": 4,
    "pages": 13,
-   "sessions": 7,
-   "hotelPages": 12,
-   "verifyCalls": 16,
-   "verified": 12,
+   "sessions": 10,
+   "hotelPages": 23,
+   "verifyCalls": 28,
+   "verified": 23,
    "unavailable": 0,
    "verifyFailed": 0,
-   "priceUp": 8,
-   "priceDown": 0,
-   "crossChecks": 0,
+   "priceUp": 12,
+   "priceDown": 4,
+   "crossChecks": 1,
    "candidates": 400
   },
   "aircanada": {
-   "requests": 84,
-   "seconds": 184,
+   "requests": 65,
+   "seconds": 910,
    "raw": 0,
    "kept": 0,
    "tracked": 0,
@@ -76,13 +80,13 @@
   }
  },
  "out": "deals.json",
- "outBytes": 688570,
+ "outBytes": 691805,
  "deals": {
-  "family4": 68,
-  "family4UnderBudget": 38,
+  "family4": 69,
+  "family4UnderBudget": 41,
   "adults2": 300,
   "byGateway": {
-   "family4/YUL": 67,
+   "family4/YUL": 68,
    "family4/YQB": 1,
    "adults2/YUL": 176,
    "adults2/YQB": 124
@@ -92,14 +96,17 @@
   "family4": 118,
   "adults2": 118
  },
- "alertsToday": 0,
- "alertsTodayByType": {},
+ "alertsToday": 7,
+ "alertsTodayByType": {
+  "new-under-budget": 4,
+  "lowest-ever": 3
+ },
  "onlineEvidence": {
-  "family4/cross-source": 5
+  "family4/cross-source": 7
  },
  "dealsWithOnlineEvidence": {
-  "family4": 5,
+  "family4": 7,
   "adults2": 0
  },
- "historyKeys": 3377
+ "historyKeys": 3387
 }
