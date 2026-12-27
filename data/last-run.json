@@ -1,84 +1,73 @@
 {
  "day": "2026-12-26",
- "finishedAt": "2026-12-26T16:55:32.349Z",
- "seconds": 1421,
- "requests": 383,
+ "finishedAt": "2026-12-27T01:22:17.535Z",
+ "seconds": 1527,
+ "requests": 177,
  "requestsByHost": {
   "www.sunwing.ca": 18,
-  "secure-res.redtag.ca": 84,
+  "secure-res.redtag.ca": 93,
   "vacations.aircanada.com": 5,
-  "vacations-api.aircanada.com": 275,
+  "vacations-api.aircanada.com": 60,
   "www.yuldeals.com": 1
  },
  "sources": {
   "sunwing": {
    "requests": 18,
-   "seconds": 29,
-   "raw": 5,
-   "kept": 4,
-   "tracked": 4,
+   "seconds": 30,
+   "raw": 18,
+   "kept": 7,
+   "tracked": 7,
    "rejected": {
+    "stars": 10,
     "adults-only": 1
    },
    "keptBy": {
-    "adults2/YUL": 2,
-    "adults2/YQB": 2
+    "adults2/YUL": 7
    },
    "pages": 18,
-   "rawOffers": 9986,
+   "rawOffers": 10241,
    "failedPages": 0
   },
   "redtag": {
-   "requests": 84,
-   "seconds": 595,
-   "raw": 28,
-   "kept": 28,
-   "tracked": 28,
+   "requests": 93,
+   "seconds": 586,
+   "raw": 31,
+   "kept": 31,
+   "tracked": 31,
    "rejected": {},
    "keptBy": {
-    "family4/YUL": 26,
-    "family4/YQB": 2
+    "family4/YUL": 28,
+    "family4/YQB": 3
    },
    "searches": 4,
-   "pages": 14,
-   "sessions": 11,
-   "hotelPages": 28,
-   "verifyCalls": 31,
-   "verified": 28,
+   "pages": 13,
+   "sessions": 14,
+   "hotelPages": 31,
+   "verifyCalls": 35,
+   "verified": 31,
    "unavailable": 0,
    "verifyFailed": 0,
    "priceUp": 6,
-   "priceDown": 3,
-   "crossChecks": 0,
+   "priceDown": 5,
+   "crossChecks": 1,
    "candidates": 400
   },
   "aircanada": {
-   "requests": 280,
-   "seconds": 796,
-   "raw": 31337,
-   "kept": 27653,
-   "tracked": 3162,
-   "rejected": {
-    "stars": 164,
-    "meal": 540,
-    "adults-only": 615,
-    "reputation": 1971,
-    "window": 394
-   },
-   "keptBy": {
-    "adults2/YQB": 7615,
-    "adults2/YUL": 15524,
-    "family4/YUL": 3045,
-    "family4/YQB": 1469
-   },
-   "promoCalls": 46,
-   "searchCalls": 228,
-   "searches": 164,
-   "pagesBeyondFirst": 60,
-   "refresh": 32,
-   "crossCheck": 4,
-   "grid": 64,
-   "followUps": 68,
+   "requests": 65,
+   "seconds": 910,
+   "raw": 0,
+   "kept": 0,
+   "tracked": 0,
+   "rejected": {},
+   "keptBy": {},
+   "promoCalls": 0,
+   "searchCalls": 0,
+   "searches": 13,
+   "pagesBeyondFirst": 0,
+   "refresh": 1,
+   "crossCheck": 0,
+   "grid": 12,
+   "followUps": 0,
    "extraGrid": 0
   },
   "yuldeals": {
@@ -90,34 +79,34 @@
   }
  },
  "out": "deals.json",
- "outBytes": 729675,
+ "outBytes": 734815,
  "deals": {
   "family4": 74,
-  "family4UnderBudget": 42,
+  "family4UnderBudget": 48,
   "adults2": 300,
   "byGateway": {
    "family4/YUL": 73,
    "family4/YQB": 1,
-   "adults2/YUL": 181,
-   "adults2/YQB": 119
+   "adults2/YUL": 182,
+   "adults2/YQB": 118
   }
  },
  "byDayDays": {
   "family4": 118,
   "adults2": 118
  },
- "alertsToday": 29,
+ "alertsToday": 47,
  "alertsTodayByType": {
-  "new-under-budget": 2,
-  "lowest-ever": 26,
+  "new-under-budget": 9,
+  "lowest-ever": 37,
   "online-cross-source": 1
  },
  "onlineEvidence": {
-  "family4/cross-source": 8
+  "family4/cross-source": 11
  },
  "dealsWithOnlineEvidence": {
-  "family4": 8,
+  "family4": 11,
   "adults2": 0
  },
- "historyKeys": 3770
+ "historyKeys": 3780
 }
